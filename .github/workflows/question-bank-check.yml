@@ -1,0 +1,29 @@
+name: Validate Computer Architecture 2019 Exam
+on:
+  pull_request:
+    paths:
+      - 'scripts/ca2019-*.mjs'
+      - 'scripts/install-computer-architecture-2019-rest.mjs'
+      - 'tests/computer-architecture-2019.mjs'
+      - '.github/workflows/question-bank-check.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Syntax checks
+        run: |
+          node --check scripts/ca2019-helpers.mjs
+          node --check scripts/ca2019-q10-15.mjs
+          node --check scripts/ca2019-q16-21.mjs
+          node --check scripts/ca2019-q22-28.mjs
+          node --check scripts/ca2019-q29-35.mjs
+          node --check scripts/install-computer-architecture-2019-rest.mjs
+      - name: Verify all 26 questions against answer key
+        run: node tests/computer-architecture-2019.mjs
