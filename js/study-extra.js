@@ -35,7 +35,7 @@ export function createExerciseView(exercises,error=false,{translationControl=tru
   function stats(){const records=[...state[category].values()];const correct=records.filter(r=>r.status==='correct').length;const wrong=records.filter(r=>r.status==='wrong').length;summary.textContent=`전체 ${available[category].length}문제 · 정답 ${correct} · 오답 ${wrong}`;retry.disabled=wrong===0;}
   function renderQuestion(q,index){
     const card=el('article','extra-card');card.append(el('p','eyebrow',`QUESTION ${String(index+1).padStart(2,'0')}`),el('h3','extra-question',q.prompt));addTranslation(card,q.promptKo);
-    const body=el('div','extra-stack'),feedback=el('div','extra-feedback');feedback.hidden=true;feedback.setAttribute('role','status');
+    const body=el('div','choice-list'),feedback=el('div','extra-feedback');feedback.hidden=true;feedback.setAttribute('role','status');
     const store=state[category];let record=store.get(index);const choices=[];
     function paint(){
       for(const [i,control] of choices.entries()){control.classList.toggle('correct',Boolean(record)&&i===q.answer);control.classList.toggle('wrong',record?.status==='wrong'&&i===record.value);control.setAttribute('aria-pressed',String(record?.value===i));control.disabled=Boolean(record);}

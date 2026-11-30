@@ -182,6 +182,7 @@ export function renderQuiz(
 
       renderQuestionContent(card, q);
 
+      const choices = el("div", "choice-list");
       for (const [position, optionIndex] of order.entries()) {
         const option = el(
           "div",
@@ -196,8 +197,9 @@ export function renderQuiz(
           optionIndex === selected && optionIndex !== q.answer,
         );
 
-        card.append(option);
+        choices.append(option);
       }
+      card.append(choices);
 
       const feedback = el(
         "div",
@@ -281,6 +283,7 @@ export function renderQuiz(
 
     /* Options */
 
+    const choices = el("div", "choice-list");
     order.forEach((optionIndex, position) => {
       const control = button(
         `${position + 1}. ${q.options[optionIndex]}`,
@@ -308,8 +311,9 @@ export function renderQuiz(
         );
       }
 
-      card.append(control);
+      choices.append(control);
     });
+    card.append(choices);
 
     /* Immediate feedback */
 

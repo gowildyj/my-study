@@ -374,6 +374,18 @@ body:has(.word-sheet[open]) {
   text-align: left;
   overflow-wrap: anywhere;
 }
+.choice-list { display:flex; flex-direction:column; gap:0; min-width:0; }
+.extra-choice {
+  display:block;
+  width:100%;
+  min-height:0;
+  padding:4px 8px;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  font:inherit;
+  line-height:1.55;
+}
 .extra-choice.correct {
   color: #166534;
   background: #dcfce7;
@@ -495,14 +507,16 @@ body:has(.word-sheet[open]) {
   overflow-wrap: anywhere;
 }
 .extra-choice .extra-translation {
-  margin-top: 4px;
+  display:inline;
+  margin:0 0 0 .5em;
   color: inherit;
 }
 .extra-translation-toggle {
   align-self: flex-end;
 }
 
-.translation-toggle { align-self:flex-start; justify-self:start; }
+.translation-toggle { display:block; width:100%; align-self:stretch; justify-self:stretch; text-align:center; }
+.translation-toggle[hidden] { display:none; }
 .translations-hidden [data-study-translation] { display:none !important; }
 .vocabulary-search { width:100%; min-height:44px; padding:10px 12px; border:1px solid var(--border); border-radius:8px; font:inherit; color:var(--text); background:var(--surface); }
 .vocabulary-word-meta { display:block; color:var(--muted); font-size:12px; font-weight:400; }

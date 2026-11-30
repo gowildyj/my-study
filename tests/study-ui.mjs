@@ -35,8 +35,13 @@ async function visible(locator){assert.ok(await locator.isVisible());}
 async function hidden(locator){assert.equal(await locator.isVisible(),false);}
 async function translationCheck(scope=page){
   const toggle=scope.getByRole('button',{name:'번역 숨기기',exact:true});await visible(toggle);
+  assert.ok(await toggle.evaluate(button=>{const parent=button.parentElement,style=getComputedStyle(parent);return Math.abs(button.getBoundingClientRect().width-(parent.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight)))<2;}),'translation control occupies the full content row');
   const meaning=scope.locator('[data-study-translation]').first();await visible(meaning);
   await toggle.click();await hidden(meaning);await scope.getByRole('button',{name:'번역 보기',exact:true}).click();await visible(meaning);
+}
+async function compactChoices(){
+  const rows=await page.locator('.choice-list').first().locator('.extra-choice').evaluateAll(nodes=>nodes.map(node=>({top:node.getBoundingClientRect().top,bottom:node.getBoundingClientRect().bottom,height:node.getBoundingClientRect().height,border:getComputedStyle(node).borderTopWidth})));
+  assert.equal(rows.length,4);assert.ok(rows.every(row=>row.height<44&&row.border==='0px'));assert.ok(rows.slice(1).every((row,i)=>Math.abs(row.top-rows[i].bottom)<1),'choices form consecutive compact rows');
 }
 async function noOverflow(){assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'no horizontal page overflow');}
 try {
@@ -66,7 +71,7 @@ try {
     await page.getByRole('button',{name:'문법',exact:true}).click();await translationCheck(page.locator('.reader-card'));
     await page.getByRole('button',{name:'연습 문제',exact:true}).click();
     assert.equal(await page.locator('.extra-question').count(),1);assert.equal(await page.locator('.extra-input,textarea').count(),0);
-    await translationCheck();await page.locator('.extra-choice').nth(1).click();await visible(page.getByText('오답입니다.',{exact:true}));
+    await translationCheck();await compactChoices();await page.locator('.extra-choice').nth(1).click();await visible(page.getByText('오답입니다.',{exact:true}));
     await page.getByRole('button',{name:'틀린 문제 다시 풀기',exact:true}).click();await page.locator('.extra-choice').first().click();await visible(page.getByText('정답입니다.',{exact:true}));
   }
   console.log('PASS: English/French conversation defaults, translated choices, MCQ retry, left speaker/audio placement on mobile/desktop.');
@@ -96,6 +101,10 @@ try {
   await page.getByRole('button',{name:'번역 보기',exact:true}).click();
   await page.getByRole('button',{name:'동사 활용',exact:true}).click();await translationCheck(page.locator('.reader-card'));
   await page.getByRole('button',{name:'연습 문제',exact:true}).click();assert.equal(await page.locator('.extra-question').count(),1);await translationCheck();
-  await noOverflow();assert.deepEqual(errors,[]);
+  await noOverflow();
+  await page.evaluate(async question=>{window.disposeView?.();const {renderQuiz}=await import('/js/exam.js');renderQuiz(document.querySelector('#app'),[{...question,id:'compact',source:'practice'}],{mode:'exam'});},choice);
+  await compactChoices();await page.locator('.extra-choice').nth(1).click();assert.equal(await page.locator('.theory-selected').count(),1);
+  await page.getByRole('button',{name:'시험 제출',exact:true}).click();await compactChoices();assert.equal(await page.locator('.extra-choice.correct').count(),1);assert.equal(await page.locator('.extra-choice.wrong').count(),1);
+  assert.deepEqual(errors,[]);
   console.log('PASS: reader default translations and remembered toggle state, verb examples and choices share the same control.');
 }finally{await browser.close();await new Promise(r=>server.close(r));}
