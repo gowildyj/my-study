@@ -1,0 +1,30 @@
+name: Validate Computer Science Intro 2019 Exam
+on:
+  pull_request:
+    paths:
+      - 'scripts/cs2019-*.mjs'
+      - 'scripts/install-computer-science-intro-2019.mjs'
+      - 'tests/computer-science-intro-2019.mjs'
+      - 'js/exam.js'
+      - '.github/workflows/computer-science-intro-2019-check.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check scripts
+        run: |
+          node --check js/exam.js
+          node --check scripts/cs2019-helpers.mjs
+          node --check scripts/cs2019-q36-45.mjs
+          node --check scripts/cs2019-q46-57.mjs
+          node --check scripts/cs2019-q58-70.mjs
+          node --check scripts/install-computer-science-intro-2019.mjs
+      - name: Verify official answers, source figures and exam structure
+        run: node tests/computer-science-intro-2019.mjs
