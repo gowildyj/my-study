@@ -1,0 +1,28 @@
+name: Validate Computer Architecture 2017 Exam
+on:
+  pull_request:
+    paths:
+      - 'scripts/ca2017-*.mjs'
+      - 'scripts/install-computer-architecture-2017.mjs'
+      - 'tests/computer-architecture-2017.mjs'
+      - '.github/workflows/question-bank-2017-check.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Syntax checks
+        run: |
+          node --check scripts/ca2017-helpers.mjs
+          node --check scripts/ca2017-q01-10.mjs
+          node --check scripts/ca2017-q11-20.mjs
+          node --check scripts/ca2017-q21-35.mjs
+          node --check scripts/install-computer-architecture-2017.mjs
+      - name: Verify 35 original questions, answers, and explanation data
+        run: node tests/computer-architecture-2017.mjs
