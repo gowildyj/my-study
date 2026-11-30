@@ -1,3 +1,8 @@
+import {createUnitAudio} from './audio.js';
+import {createVocabulary} from './vocabulary.js';
+import {createConjugationView} from './conjugation.js';
+import {createExerciseView} from './study-extra.js';
+import {createTranslationToggle, markTranslation} from './study-controls.js';
 /**
  * My Study — French Basic Grammar reader.
  * All content is decrypted by existing readJson; never fetch public slide URLs.
@@ -16,16 +21,14 @@ const btn = (label, onClick, className = 'fg-button') => {
 };
 const section = () => el('section', 'fg-section');
 
-/** An independent, compact view so existing language/conversation renderers stay untouched. */
+/** Grammar content with the same translation, vocabulary and audio controls as conversation subjects. */
 export function renderGrammar(app, subject, unit) {
   let active = '표현 따라읽기';
-  let translationsVisible = false;
   let page = 0;
   let zoomed = false;
   let dead = false;
-  let selected = new Map();
   const slides = Array.isArray(unit.slides) ? unit.slides : [];
-  const tabs = ['표현 따라읽기', '주요 어휘 따라읽기', '문법 해설', '동사 변형', '연습 문제', '원본 강의록'];
+  const tabs = ['표현 따라읽기', '어휘목록', '문법 해설', '동사 변형', '연습 문제', '원본 강의록'];
   const root = el('div', 'fg-root');
   const heading = el('div', 'page-heading');
   const back = el('a', 'back-button', '‹');
@@ -33,22 +36,17 @@ export function renderGrammar(app, subject, unit) {
   back.setAttribute('aria-label', '과목 목록으로');
   heading.append(back, el('h1', '', `${unit.unit}강`));
   const title = el('h2', 'fg-title', unit.title || `${unit.unit}강`);
-  const summary = el('p', 'fg-caption', '강의록의 핵심 표현 1~10번을 듣고 따라 읽으세요. 번역은 필요할 때만 펼쳐 볼 수 있습니다.');
+  const summary = el('p', 'fg-caption', '강의록의 핵심 표현을 듣고 따라 읽으세요. 번역은 기본으로 표시됩니다.');
   const tabBar = el('nav', 'fg-tabs');
   tabBar.setAttribute('aria-label', '강의별 학습 메뉴');
   const content = section();
-  root.append(heading, title, summary, tabBar, content);
+  const translationToggle = createTranslationToggle(root);
+  root.append(heading, title, summary, tabBar, translationToggle, content);
   app.replaceChildren(root);
 
-  const speak = (value) => {
-    if (!value || dead || !('speechSynthesis' in window)) return;
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(value);
-    utterance.lang = 'fr-FR';
-    utterance.rate = 0.9;
-    window.speechSynthesis.speak(utterance);
-  };
-  const voice = (value) => btn('🔊', () => speak(value), 'fg-voice');
+  const language=unit.language||subject.language||'fr-FR';
+  const audio=createUnitAudio({...unit,language},root);
+  const voice=(value)=>audio.speakButton(value,'프랑스어 듣기');
 
   function goSource(pageNumber) {
     const next = Number(pageNumber) - 1;
@@ -65,8 +63,8 @@ export function renderGrammar(app, subject, unit) {
     tabBar.replaceChildren();
     for (const tab of tabs) {
       const b = btn(tab, () => {
+        audio.stopSpeech();
         active = tab;
-        selected = new Map();
         paint();
       }, `fg-tab${active === tab ? ' active' : ''}`);
       b.setAttribute('aria-pressed', String(active === tab));
@@ -161,7 +159,7 @@ export function renderGrammar(app, subject, unit) {
       for (const ex of topic.examples || []) {
         const box = el('div', 'fg-example');
         const head = el('div', 'fg-example-head');head.append(el('p', 'fg-french', ex.fr), voice(ex.fr));
-        box.append(head, el('p', 'fg-meaning', ex.ko));card.append(box);
+        box.append(head, markTranslation(el('p', 'fg-meaning', ex.ko)));card.append(box);
       }
       wrap.append(card);
     }
@@ -169,77 +167,25 @@ export function renderGrammar(app, subject, unit) {
     return wrap;
   }
   function conjugations() {
-    const wrap = section();
-    wrap.append(el('p', 'fg-caption', '단수/복수 순서로 직설법 현재를 정리했습니다. 원본 변화표가 없는 항목은 임의로 표시하지 않습니다.'));
-    const names = ['je','tu','il/elle/on','nous','vous','ils/elles'];
-    for (const verb of unit.conjugations || []) {
-      const card = el('article', 'fg-card');
-      const h = el('div', 'fg-verb-head');h.append(el('h3', 'fg-verb-title', verb.verb),voice(verb.verb));
-      card.append(h,el('p', 'fg-meaning', `${verb.ko} · ${verb.group}군${verb.participle ? ' · 과거분사: '+verb.participle : ''}`));
-      const list = el('div', 'fg-verb-list');
-      verb.forms.forEach((form,i) => {
-        const line = el('div', 'fg-verb-line');
-        const phrase = (i===0 && /^[aàâäeéèêëiîïoôöuùûühyœæ]/i.test(form) ? 'j’' : names[i].split('/')[0]+' ')+form;
-        line.append(el('span', 'fg-pronoun', names[i]),el('strong', 'fg-form', form),voice(phrase));
-        list.append(line);
-      });
-      card.append(list);
-      wrap.append(card);
-    }
-    if (!unit.conjugations?.length) wrap.append(el('p', 'fg-note', '이번 강의에는 별도의 동사 변화표가 없습니다. 원본 강의록의 관사·표현 학습을 확인하세요.'));
-    return wrap;
+    const names=['je','tu','il/elle/on','nous','vous','ils/elles'];
+    const verbs=(unit.conjugations??[]).map(verb=>({...verb,tenses:verb.tenses??[{name:'직설법 현재',forms:(verb.forms??[]).map((form,i)=>({person:i===0&&/^[aàâäeéèêëiîïoôöuùûühyœæ]/i.test(form)?'j’':names[i],form}))}]}));
+    return createConjugationView(verbs,audio,{language});
   }
-  /** All "주요 어휘 따라읽기" rows, in the lecturer's original order. */
   function vocabulary() {
-    const wrap = section();
-    const sourceRows = Array.isArray(unit.vocabularyReading) ? unit.vocabularyReading : [];
-    const previousRows = Array.isArray(unit.vocabulary) ? unit.vocabulary : [];
-    const exactSourceTerms = new Set(sourceRows.map(row => row.fr.normalize('NFC').toLocaleLowerCase()));
-    const supplemental = previousRows.filter(row => !exactSourceTerms.has(row.fr.normalize('NFC').toLocaleLowerCase()));
-    const total = sourceRows.length + supplemental.length;
-    const filter = el('input', 'fg-search-field');
-    filter.type = 'search';
-    filter.placeholder = '프랑스어 단어·품사·한국어 뜻 검색';
-    filter.setAttribute('aria-label', '전체 어휘 검색');
-    const results = el('div', 'fg-vocab-list');
-    const count = el('p', 'fg-caption', `강의록 ‘주요 어휘 따라읽기’ ${sourceRows.length}개 · 기존 보충 어휘 ${supplemental.length}개`);
-    if (!sourceRows.length) {
-      wrap.append(el('p', 'fg-note', '원본 주요 어휘를 등록하지 않았습니다. update-french-grammar-vocabulary.mjs를 실행하고 다시 암호화해 주세요.'));
+    const rows=new Map();
+    for(const row of [...(unit.vocabularyReading??[]),...(unit.vocabulary??[])]){
+      if(typeof row.fr!=='string'||!row.fr.trim())continue;
+      const key=row.fr.normalize('NFC').toLocaleLowerCase().trim();
+      const existing=rows.get(key);
+      if(existing){
+        rows.set(key,{...row,...existing,ko:[...new Set([existing.ko,row.ko].filter(Boolean))].join(' / '),partOfSpeech:existing.partOfSpeech||row.partOfSpeech});
+      }else rows.set(key,{...row});
     }
-    const appendWord = (row) => {
-      const line = el('div', 'fg-vocab-row');
-      const left = el('div', 'fg-vocab-left');
-      const name = el('strong', 'fg-french', row.fr);
-      name.lang = 'fr';
-      left.append(name);
-      if (row.partOfSpeech) left.append(el('span', 'fg-kicker', row.partOfSpeech));
-      left.append(el('span', 'fg-meaning', row.ko));
-      const play = voice(row.fr);
-      play.setAttribute('aria-label', `${row.fr} 발음 듣기`);
-      line.append(left, play);
-      results.append(line);
-    };
-    function refresh() {
-      results.replaceChildren();
-      const q = filter.value.toLocaleLowerCase().trim();
-      const matches = row => !q || `${row.fr} ${row.partOfSpeech ?? ''} ${row.ko}`.toLocaleLowerCase().includes(q);
-      const sources = sourceRows.filter(matches);
-      const extras = supplemental.filter(matches);
-      if (sources.length) {
-        const title = el('h3', 'fg-vocab-subtitle', `강의록 주요 어휘 ${sources.length}개`);
-        results.append(title);
-        for (const word of sources) appendWord(word);
-      }
-      if (extras.length) {
-        results.append(el('h3', 'fg-vocab-subtitle', `기존 보충 어휘 ${extras.length}개`));
-        for (const word of extras) appendWord(word);
-      }
-      if (!sources.length && !extras.length) results.append(el('p', 'fg-note', '검색 결과가 없습니다.'));
-    }
-    filter.addEventListener('input', refresh);
-    wrap.append(count, filter, results);
-    refresh();
-    return wrap;
+    const words=[...rows.values()].map((row,i)=>({
+      ...row,id:`grammar-word-${i+1}`,en:row.fr,
+      gender:row.gender||(/(?:여성|\bf\b)/i.test(row.partOfSpeech??'')?'f':/(?:남성|\bm\b)/i.test(row.partOfSpeech??'')?'m':undefined),
+    }));
+    return createVocabulary(words,audio,{language,languageLabel:'프랑스어'});
   }
   /** The ten original "표현 따라읽기" groups are the primary learning view. */
   function readingPractice() {
@@ -253,25 +199,16 @@ export function renderGrammar(app, subject, unit) {
     const totalSentences = groups.reduce((total, group) => total + group.lines.length, 0);
     const controls = el('div', 'fg-reading-controls');
     const overview = el('p', 'fg-caption', `표현 ${groups.length}묶음 · 문장 ${totalSentences}개`);
-    const reveal = btn(translationsVisible ? '번역 가리기' : '번역 보기', () => {
-      translationsVisible = !translationsVisible;
-      reveal.textContent = translationsVisible ? '번역 가리기' : '번역 보기';
-      reveal.setAttribute('aria-pressed', String(translationsVisible));
-      for (const meaning of translationNodes) meaning.hidden = !translationsVisible;
-    }, 'fg-translation-toggle');
-    reveal.setAttribute('aria-pressed', String(translationsVisible));
-    controls.append(overview, reveal);
+    controls.append(overview);
 
     const filter = el('input', 'fg-search-field');
     filter.type = 'search';
     filter.placeholder = '프랑스어 문장·한국어 해석 검색';
     filter.setAttribute('aria-label', '표현 따라읽기 문장 검색');
     const results = el('div', 'fg-reading-list');
-    let translationNodes = [];
 
     function refresh() {
       results.replaceChildren();
-      translationNodes = [];
       const query = filter.value.trim().toLocaleLowerCase();
       let matched = 0;
       for (const group of groups) {
@@ -290,8 +227,7 @@ export function renderGrammar(app, subject, unit) {
           head.append(french, play);
           const meaning = el('p', 'fg-meaning fg-reading-translation', line.ko);
           meaning.lang = 'ko';
-          meaning.hidden = !translationsVisible;
-          translationNodes.push(meaning);
+          markTranslation(meaning);
           item.append(head, meaning);
           card.append(item);
         }
@@ -306,35 +242,17 @@ export function renderGrammar(app, subject, unit) {
     return wrap;
   }
   function quiz() {
-    const wrap=section(),questions=unit.exercises?.questions||[],list=el('div','fg-section');
-    const status=el('p','fg-caption');
-    const reset=btn('처음부터 다시 풀기',()=>{selected=new Map();fill();});
-    function fill(){
-      list.replaceChildren();const correct=questions.filter(q=>selected.get(q.id)===q.answer).length;
-      status.textContent=`${questions.length}문제 · 응답 ${selected.size}개 · 정답 ${correct}개`;
-      questions.forEach((q,i)=>{
-        const card=el('article','fg-card');card.append(el('p','fg-kicker',`${i+1} / ${questions.length} · 강의록 기반 자체 제작 문제`),el('h3','fg-quiz-title',q.prompt));
-        const answer=selected.get(q.id);
-        q.options.forEach((value,n)=>{
-          const b=btn(`${n+1}. ${value}`,()=>{if(selected.has(q.id))return;selected.set(q.id,n);fill();},'fg-quiz-option');
-          if(answer!==undefined){b.disabled=true;if(n===q.answer)b.classList.add('is-correct');if(n===answer&&n!==q.answer)b.classList.add('is-wrong');}
-          card.append(b);
-        });
-        if(answer!==undefined){
-          const result=el('div','fg-answer');result.append(el('strong','',answer===q.answer?'정답입니다.':'오답입니다.'));
-          if(q.explanation)result.append(el('p','',q.explanation));card.append(result);
-        }
-        list.append(card);
-      });
-    }
-    wrap.append(el('p','fg-note','이 문제들은 강의 내용을 활용해 새로 만든 학습용 객관식입니다. 실제 기출문제 또는 강의록 원문 문제라고 표시하지 않습니다.'),status,reset,list);fill();return wrap;
+    const wrap=section();
+    wrap.append(el('p','fg-note','강의 내용을 기반으로 제작한 객관식 연습 문제입니다.'),createExerciseView({practice:unit.exercises?.questions??[]},false,{translationControl:false}));
+    return wrap;
   }
   function paint() {
     if (dead) return;
     paintTabs();
-    const build = active === '표현 따라읽기' ? readingPractice : active === '문법 해설' ? grammarGuide : active === '동사 변형' ? conjugations : active === '주요 어휘 따라읽기' ? vocabulary : active === '연습 문제' ? quiz : pageReader;
+    const build = active === '표현 따라읽기' ? readingPractice : active === '문법 해설' ? grammarGuide : active === '동사 변형' ? conjugations : active === '어휘목록' ? vocabulary : active === '연습 문제' ? quiz : pageReader;
     content.replaceChildren(build());
+    translationToggle.hidden = !content.querySelector('[data-study-translation]');
   }
   paint();
-  return () => { dead = true; window.speechSynthesis?.cancel(); root.replaceChildren(); };
+  return () => { dead = true; audio.destroy(); root.replaceChildren(); };
 }

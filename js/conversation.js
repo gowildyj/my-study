@@ -1,3 +1,5 @@
+import {createTranslationToggle, markTranslation} from './study-controls.js';
+import {createConjugationView} from './conjugation.js';
 import {createVocabulary} from './vocabulary.js';
 import {createUnitAudio} from './audio.js';
 import {createExerciseView} from './study-extra.js';
@@ -57,7 +59,7 @@ export function renderConversation(container,subject,unit) {
     const text=langText('p','sentence-en','',language);
     appendHighlights(text,ex.text,ex.highlights);
     line.append(text,audio.speakButton(ex.text,'문장 듣기'));row.append(line);
-    if(ex.ko)row.append(langText('p','sentence-ko',ex.ko,'ko'));return row;
+    if(ex.ko)row.append(markTranslation(langText('p','sentence-ko',ex.ko,'ko')));return row;
   }
   function appendHighlights(target,text,highlights){
     const phrases=[...new Set((Array.isArray(highlights)?highlights:[]).filter(v=>typeof v==='string'&&v.length))].sort((a,b)=>b.length-a.length);
@@ -87,43 +89,25 @@ export function renderConversation(container,subject,unit) {
     }target.append(document.createTextNode(line.text.slice(cursor)));
   }
   function dialogueView(){
-    const root=el('section','extra-stack dialogue-view');let translated=false;const translations=[];
-    const toggle=button('번역 보기','vocabulary-control',()=>{translated=!translated;for(const item of translations)item.hidden=!translated;toggle.textContent=translated?'번역 숨기기':'번역 보기';toggle.setAttribute('aria-pressed',String(translated));});toggle.setAttribute('aria-pressed','false');root.append(toggle);
+    const root=el('section','extra-stack dialogue-view');
+    root.append(createTranslationToggle(root));
     const speakers=new Map();
     for(const line of unit.dialogue??[]){
       if(!speakers.has(line.speaker))speakers.set(line.speaker,speakers.size%4);
       const card=el('article',`dialogue-row speaker-${speakers.get(line.speaker)}`);
-      const bubble=el('div','dialogue-bubble');bubble.append(el('p','dialogue-speaker',line.speaker));
+      const bubble=el('div','dialogue-bubble');
+      const speaker=el('div','dialogue-speaker-row');speaker.append(el('p','dialogue-speaker',line.speaker),audio.speakButton(plainText(line.text),'회화 문장 듣기'));bubble.append(speaker);
       const text=langText('p','sentence-en','',language);appendMarked(text,line);
-      const en=el('div','sentence-audio-row');en.append(text,audio.speakButton(plainText(line.text),'회화 문장 듣기'));bubble.append(en);
-      if(line.ko){const ko=langText('p','sentence-ko dialogue-ko',line.ko,'ko');ko.hidden=!translated;translations.push(ko);bubble.append(ko);}
+      bubble.append(text);
+      if(line.ko){const ko=langText('p','sentence-ko dialogue-ko',line.ko,'ko');bubble.append(markTranslation(ko));}
       card.append(bubble);root.append(card);
     }if(!(unit.dialogue??[]).length)root.append(empty());return root;
   }
-  function conjugationView(){
-    const root=el('section','extra-stack');let hidden=false;const formButtons=[];
-    const toggle=button('변형 가리기','vocabulary-control',()=>{hidden=!hidden;toggle.textContent=hidden?'전체 보기':'변형 가리기';toggle.setAttribute('aria-pressed',String(hidden));formButtons.forEach(({b,update})=>{b.dataset.revealed='false';update();});});toggle.setAttribute('aria-pressed','false');root.append(toggle);
-    for(const verb of unit.conjugations??[]){
-      const card=el('article','extra-card');const header=el('div','extra-verb-head');header.append(langText('h3','extra-verb-title',verb.verb,language),audio.speakButton(verb.verb,'동사원형 듣기'));card.append(header,el('p','extra-meaning',[verb.ko,verb.group?`${verb.group}군 동사`:''].filter(Boolean).join(' · ')));
-      for(const tense of verb.tenses??[]){
-        card.append(el('h4','conjugation-tense',tense.name));const grid=el('div','conjugation-grid');
-        const forms=tense.forms??[];
-        if(forms.length===6)grid.classList.add('conjugation-grid-six');
-        for(const form of forms){
-          const cell=el('div','conjugation-cell');cell.append(langText('span','muted',form.person,language));
-          const line=el('div','conjugation-line');const b=button('','conjugation-form',()=>{if(hidden){b.dataset.revealed=String(b.dataset.revealed!=='true');update();}else audio.speak(spoken);});b.lang=language;b.dataset.revealed='false';
-          const spoken=`${form.person.endsWith('’')?form.person:form.person+' '}${form.form}`.replace('il/elle','il').replace('ils/elles','ils');
-          const speak=audio.speakButton(spoken,'동사 변형 듣기');
-          function update(){const masked=hidden&&b.dataset.revealed!=='true';b.textContent=masked?'••••••':form.form;b.classList.toggle('masked',masked);b.setAttribute('aria-label',masked?`${form.person} 변형 보기`:`${form.person} ${form.form}`);speak.hidden=masked;}
-          formButtons.push({b,update});update();line.append(b,speak);cell.append(line);grid.append(cell);
-        }card.append(grid);if(tense.note)card.append(el('p','extra-notes',tense.note));
-      }root.append(card);
-    }if(!(unit.conjugations??[]).length)root.append(empty());return root;
-  }
+  const conjugationView=()=>createConjugationView(unit.conjugations,audio,{language});
   function notesView(entries){
-    const root=el('section','extra-stack');for(const entry of entries??[]){const card=el('article','extra-card');card.append(el('h3','extra-verb-title',entry.title));if(entry.rule)card.append(el('p','extra-notes',entry.rule));if(entry.description)card.append(el('p','',entry.description));for(const ex of entry.examples??[])card.append(exampleRow(ex));root.append(card);}if(!root.childElementCount)root.append(empty());return root;
+    const root=el('section','extra-stack');if((entries??[]).some(entry=>entry.examples?.some(ex=>ex.ko)))root.append(createTranslationToggle(root));for(const entry of entries??[]){const card=el('article','extra-card');card.append(el('h3','extra-verb-title',entry.title));if(entry.rule)card.append(el('p','extra-notes',entry.rule));if(entry.description)card.append(el('p','',entry.description));for(const ex of entry.examples??[])card.append(exampleRow(ex));root.append(card);}if(!root.childElementCount)root.append(empty());return root;
   }
-  const views=[['dialogue','회화',dialogueView],['vocabulary','어휘·표현',()=>createVocabulary(words,audio,{language,languageLabel:label})],['conjugations','동사 변형',conjugationView],['grammar','문법',()=>notesView(unit.grammar)],['expressions','유용한 표현',()=>notesView(unit.expressions)],['exercises','연습 문제',()=>{const wrap=el('section','extra-stack');if(unit.exerciseSource)wrap.append(el('p','muted',unit.exerciseSource));wrap.append(createExerciseView(unit.exercises,unit.loadError,{language,categories:[['vocabulary','어휘'],['conjugation','동사 변형'],['grammar','문법'],['practice','회화']]}));return wrap;}]];
+  const views=[['dialogue','회화',dialogueView],['vocabulary','어휘목록',()=>createVocabulary(words,audio,{language,languageLabel:label})],['conjugations','동사 변형',conjugationView],['grammar','문법',()=>notesView(unit.grammar)],['expressions','유용한 표현',()=>notesView(unit.expressions)],['exercises','연습 문제',()=>{const wrap=el('section','extra-stack');if(unit.exerciseSource)wrap.append(el('p','muted',unit.exerciseSource));wrap.append(createExerciseView(unit.exercises,unit.loadError,{language,categories:[['vocabulary','어휘'],['conjugation','동사 변형'],['grammar','문법'],['practice','회화']]}));return wrap;}]];
   const buttons=new Map(),cache=new Map();
   function switchView(id){audio.stopSpeech();if(dialog.open)dialog.close();for(const [key,b] of buttons){b.classList.toggle('active',key===id);b.setAttribute('aria-pressed',String(key===id));}if(!cache.has(id))cache.set(id,views.find(v=>v[0]===id)[2]());content.replaceChildren(cache.get(id));}
   for(const [id,text] of views){const b=button(text,'tab-button',()=>switchView(id));buttons.set(id,b);tabs.append(b);}

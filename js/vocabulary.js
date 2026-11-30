@@ -51,6 +51,7 @@ export function createVocabulary(words, audio, { language = "en", languageLabel 
     revealedMeaning: new Set(),
 
     listening: false,
+    query: "",
   };
 
   /* ========================================
@@ -68,6 +69,19 @@ export function createVocabulary(words, audio, { language = "en", languageLabel 
   );
 
   const list = createElement("div", "vocabulary-list");
+  const search = createElement("input", "vocabulary-search");
+  search.type = "search";
+  search.placeholder = "단어·품사·한국어 뜻 검색";
+  search.setAttribute("aria-label", "어휘목록 검색");
+  search.addEventListener("input", () => {
+    state.query = search.value.normalize('NFC').toLocaleLowerCase().trim();
+    resetRevealed();
+    update();
+  });
+  function visibleOrder() {
+    return state.order.filter(index => !state.query ||
+      `${words[index].en} ${words[index].ko} ${words[index].partOfSpeech ?? words[index].pos ?? ''}`.normalize('NFC').toLocaleLowerCase().includes(state.query));
+  }
 
   /* ========================================
      Study controls
@@ -177,6 +191,9 @@ export function createVocabulary(words, audio, { language = "en", languageLabel 
     if(isEnglish && word.gender) text.classList.add(`noun-${word.gender === "f" ? "f" : "m"}`);
 
     cell.append(text);
+    if (isEnglish && (word.partOfSpeech || word.pos)) {
+      cell.append(createElement('span', 'vocabulary-word-meta', word.partOfSpeech || word.pos));
+    }
 
     if (!hide) return cell;
 
@@ -216,6 +233,9 @@ export function createVocabulary(words, audio, { language = "en", languageLabel 
 
   function renderWords() {
     const fragment = document.createDocumentFragment();
+    const visible = visibleOrder();
+    count.textContent = state.query ? `전체 ${words.length}개 단어 · 검색 ${visible.length}개` : `전체 ${words.length}개 단어`;
+    sequenceButton.disabled = visible.length === 0;
 
     if (words.length === 0) {
       list.replaceChildren(
@@ -225,7 +245,7 @@ export function createVocabulary(words, audio, { language = "en", languageLabel 
       return;
     }
 
-    state.order.forEach((index, position) => {
+    visible.forEach((index, position) => {
       const word = words[index];
 
       const row = createElement("div", "word-row");
@@ -247,7 +267,7 @@ export function createVocabulary(words, audio, { language = "en", languageLabel 
       fragment.append(row);
     });
 
-    list.replaceChildren(fragment);
+    list.replaceChildren(visible.length ? fragment : createElement('p', 'empty-state', '검색 결과가 없습니다.'));
   }
 
   /* ========================================
@@ -260,7 +280,7 @@ export function createVocabulary(words, audio, { language = "en", languageLabel 
       return;
     }
 
-    const texts = state.order.map((index) => words[index].en);
+    const texts = visibleOrder().map((index) => words[index].en);
 
     setListening(true);
 
@@ -298,7 +318,7 @@ export function createVocabulary(words, audio, { language = "en", languageLabel 
      Initialize
   ======================================== */
 
-  section.append(toolbar, sequenceButton, count, list);
+  section.append(toolbar, sequenceButton, search, count, list);
 
   setListening(false);
 

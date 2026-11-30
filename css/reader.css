@@ -12,14 +12,12 @@
   border-radius: 10px;
 }
 .extended-tabs {
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 .extended-tabs .tab-button {
-  grid-column: span 2;
+  grid-column: auto;
 }
-.extended-tabs .tab-button:nth-child(n + 4) {
-  grid-column: span 3;
-}
+
 .tab-button {
   min-height: 44px;
   padding: 8px 4px;
@@ -467,7 +465,7 @@ body:has(.word-sheet[open]) {
     font-size: 16px;
   }
   .extended-tabs {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
   .extended-tabs .tab-button,
   .extended-tabs .tab-button:nth-child(n + 4) {
@@ -488,16 +486,13 @@ body:has(.word-sheet[open]) {
 
 /* Exercise translations: toggled without rebuilding questions. */
 .extra-translation {
-  display: none;
+  display: block;
   color: var(--muted);
   font-size: calc(15px + var(--reader-font-offset, 0px));
   font-weight: 400;
   line-height: 1.65;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-}
-.show-translations .extra-translation {
-  display: block;
 }
 .extra-choice .extra-translation {
   margin-top: 4px;
@@ -506,6 +501,13 @@ body:has(.word-sheet[open]) {
 .extra-translation-toggle {
   align-self: flex-end;
 }
+
+.translation-toggle { align-self:flex-start; justify-self:start; }
+.translations-hidden [data-study-translation] { display:none !important; }
+.vocabulary-search { width:100%; min-height:44px; padding:10px 12px; border:1px solid var(--border); border-radius:8px; font:inherit; color:var(--text); background:var(--surface); }
+.vocabulary-word-meta { display:block; color:var(--muted); font-size:12px; font-weight:400; }
+.vocabulary-cell.word-en { flex-direction:column; align-items:flex-start; justify-content:center; gap:2px; }
+.extended-tabs .tab-button:nth-child(n) { grid-column:auto; }
 
 
 /* Mobile vocabulary: one content column, with number and audio in the margin. */

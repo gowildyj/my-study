@@ -10,8 +10,8 @@
 .speaker-1 .dialogue-bubble { background:#eff6ff; border-color:#dbeafe; border-radius:16px 4px 16px 16px; }
 .speaker-2 .dialogue-bubble { background:#f0fdf4; }
 .speaker-3 .dialogue-bubble { background:#faf5ff; border-radius:16px 4px 16px 16px; }
-.speaker-1 .dialogue-speaker,.speaker-3 .dialogue-speaker { text-align:right; }
-.dialogue-speaker { color:var(--primary); font-size:13px; font-weight:700; margin-bottom:4px; }
+.dialogue-speaker-row { display:flex; justify-content:flex-start; align-items:center; gap:6px; margin-bottom:4px; }
+.dialogue-speaker { color:var(--primary); font-size:13px; font-weight:700; margin:0; text-align:left; }
 .dialogue-ko[hidden],.conjugation-line .audio-icon-button[hidden] { display:none !important; }
 .grammar-highlight { color:var(--primary); font-weight:700; }
 .conjugation-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
