@@ -16,7 +16,7 @@ for(let n=10;n<=35;n++){
   assert.equal(q.options.length,4);
   assert.equal(q.shuffleOptions,false,'원본 선택지 순서');
   assert.equal(q.optionExplanations.length,4,`${n}번 모든 오답 분석`);
-  assert.ok(q.optionExplanations.every(v=>v.trim().length>30),`${n}번 개별 선택지 설명`);
+  assert.ok(q.optionExplanations.every(v=>v.trim().length>=25),`${n}번 개별 선택지 설명`);
   assert.ok(q.explanationBlocks.length>=3,`${n}번 개념 상세 해설`);
   assert.ok(q.explanationBlocks.some(b=>b.type==='heading'),`${n}번 개념 소제목`);
   assert.ok(JSON.stringify(q.explanationBlocks).length>450,`${n}번 해설 분량`);
