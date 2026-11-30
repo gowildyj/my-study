@@ -52,6 +52,12 @@ export function validateBank(bank) {
       !Number.isInteger(q.answer) ||
       q.answer < 0 ||
       q.answer > 3 ||
+      (q.acceptedAnswers !== undefined && (
+        !Array.isArray(q.acceptedAnswers) || q.acceptedAnswers.length < 2 ||
+        new Set(q.acceptedAnswers).size !== q.acceptedAnswers.length ||
+        !q.acceptedAnswers.includes(q.answer) ||
+        q.acceptedAnswers.some((i) => !Number.isInteger(i) || i < 0 || i > 3)
+      )) ||
       !Array.isArray(q.units) ||
       !q.units.length ||
       q.units.some((unit) => !Number.isInteger(unit) || unit < 1) ||
@@ -117,8 +123,12 @@ export function renderQuiz(
     render();
   }
 
+  // Multiple officially accepted alternatives are still a one-selection question.
+  function correctOptions(q) {
+    return q.acceptedAnswers ?? [q.answer];
+  }
   function isCorrect(q) {
-    return responses.get(q.id) === q.answer;
+    return correctOptions(q).includes(responses.get(q.id));
   }
 
   function renderMaterial(parent, q) {
@@ -160,7 +170,7 @@ export function renderQuiz(
         if(!why)return;
         const item=el("div","exam-analysis-line");
         item.append(el("span","exam-analysis-number",String(i+1)),el("p","",why));
-        if(i===q.answer)item.classList.add("is-answer");
+        if(correctOptions(q).includes(i))item.classList.add("is-answer");
         explanations.append(item);
       });
       feedback.append(explanations);
@@ -219,8 +229,8 @@ export function renderQuiz(
       const choices = el("div", "choice-list");
       for(const [position,optionIndex] of order.entries()){
         const option=optionContent(el("div","extra-choice theory-option"),position,q.options[optionIndex]);
-        option.classList.toggle("correct",optionIndex===q.answer);
-        option.classList.toggle("wrong",optionIndex===selected&&optionIndex!==q.answer);
+        option.classList.toggle("correct",correctOptions(q).includes(optionIndex));
+        option.classList.toggle("wrong",optionIndex===selected&&!correctOptions(q).includes(optionIndex));
         choices.append(option);
       }
       card.append(choices);
@@ -304,8 +314,8 @@ export function renderQuiz(
       control.classList.toggle("theory-selected",selected===optionIndex);
       if(graded){
         control.disabled=true;
-        control.classList.toggle("correct",optionIndex===q.answer);
-        control.classList.toggle("wrong",selected===optionIndex&&optionIndex!==q.answer);
+        control.classList.toggle("correct",correctOptions(q).includes(optionIndex));
+        control.classList.toggle("wrong",selected===optionIndex&&!correctOptions(q).includes(optionIndex));
       }
       choices.append(control);
     });
