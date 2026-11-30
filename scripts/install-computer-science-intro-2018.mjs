@@ -73,6 +73,18 @@ let bank={questions:[],materials:{},exams:[]},bankExists=false,unitExists=false;
 try{bank=JSON.parse(await readFile(bankPath,'utf8'));bankExists=true}catch(e){if(e.code!=='ENOENT')throw e}
 try{await stat(unitPath);unitExists=true}catch(e){if(e.code!=='ENOENT')throw e}
 if(!Array.isArray(bank.questions)||!Array.isArray(bank.exams)||!bank.materials||Array.isArray(bank.materials)||typeof bank.materials!=='object')throw Error('기존 문제은행의 형식이 잘못됐습니다.');
+const encryptedBankPath=join(root,'vault/data',subjectId,'question-bank.json.enc');
+let encryptedBankExists=false;
+try{await stat(encryptedBankPath);encryptedBankExists=true}catch(e){if(e.code!=='ENOENT')throw e}
+if(encryptedBankExists){
+ const required=['cs-intro-2017-2','cs-intro-2019-2'];
+ const missing=required.filter(id=>!bank.exams.some(e=>e.id===id));
+ if(!bankExists||missing.length){
+  throw Error('원본 문제은행에 기존 2017·2019 시험 중 누락된 항목이 있습니다 ('+missing.join(', ')+'). '+
+   '이미 GitHub에 암호화된 과목 자료가 있으므로 덮어쓰지 않습니다. '+
+   '기존 vault의 최신 암호화 원본을 입장 코드로 복구해 private 문제은행에 두 시험이 모두 있는지 확인한 후 다시 실행하세요.');
+ }
+}
 const imgs=await extractImages();
 const materials={...bank.materials};
 for(const spec of figureSpecs){
