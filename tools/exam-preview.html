@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f8fafc">
+  <title>기출문제 풀이 UI 미리보기 | My Study</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/reader.css">
+  <link rel="stylesheet" href="../css/theory.css">
+  <style>
+    .preview-wrap{width:min(100%,760px);margin:0 auto;padding:18px 16px 76px;}
+    .preview-head{display:flex;align-items:center;gap:14px;margin-bottom:15px;}
+    .preview-head h1{font-size:clamp(21px,5vw,28px);line-height:1.4}
+    .preview-note{font-size:14px;line-height:1.7;color:var(--muted);margin-bottom:18px}
+    .preview-controls{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+    .preview-controls button{min-height:42px;padding:8px 15px;background:transparent;border:1px solid var(--border);border-radius:10px}
+    .preview-controls button.active{color:#fff;background:var(--primary);border-color:var(--primary);font-weight:600}
+    .preview-demo{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:clamp(14px,3vw,22px)}
+    .preview-demo .theory-quiz{gap:18px}
+    .preview-foot{margin-top:20px;color:var(--muted);font-size:13px;line-height:1.8}
+    .preview-tag{display:inline-block;font-size:12px;color:var(--primary);font-weight:700;margin-bottom:7px}
+    @media(max-width:400px){.preview-wrap{padding:16px 12px 60px}.preview-demo{padding:13px}}
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner"><a class="brand" href="../">My Study</a><a href="../" class="editor-shortcut">학습 홈</a></div>
+  </header>
+  <main class="preview-wrap">
+    <div class="preview-head">
+      <h1>기출문제 학습 화면</h1>
+    </div>
+    <p class="preview-tag">모바일 UI 시범</p>
+    <p class="preview-note">실제 사이트의 문제 풀이 엔진을 그대로 사용합니다. 아래 문항과 표는 <strong>화면 확인용 예시</strong>이며, 2019년 원본 시험지와 개인 학습 자료는 포함하지 않았습니다. 답을 선택하면 상세 해설이 나타납니다.</p>
+    <nav class="preview-controls" aria-label="풀이 방식">
+      <button type="button" id="practice" class="active" aria-pressed="true">학습 모드 · 즉시 해설</button>
+      <button type="button" id="exam" aria-pressed="false">시험 모드 · 나중에 채점</button>
+    </nav>
+    <section class="preview-demo" aria-label="객관식 문제 풀이">
+      <div id="quiz"></div>
+    </section>
+    <p class="preview-foot">검수 포인트: 선택지는 구분선으로만 나뉘며, 정오답 색상은 보기와 판정 문구에만 표시됩니다. 해설은 오답이어도 붉게 표시되지 않고 개념표·예시·단계별 풀이 등 문제에 필요한 방식으로 다르게 나옵니다. 실제 원본 이미지가 있는 문항에서는 암호화된 자료에 포함된 시험지 그림을 사용하도록 설계했습니다.</p>
+  </main>
+  <footer class="app-footer">My Study · Exam UI Preview</footer>
+  <script type="module" src="./exam-preview.js"></script>
+</body>
+</html>
