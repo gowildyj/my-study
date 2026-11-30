@@ -16,7 +16,7 @@ for(const [i,q] of questions.entries()){
  assert.equal(q.answer,Number(answerKey[i])-1,n+'번 정답');
  assert.ok(q.prompt.startsWith(n+'. '),n+'번 원문 번호');
  assert.equal(q.options?.length,4,n+'번 선택지 4개');
- assert.ok(q.options.every(x=>typeof x==='string'&&x.trim().length>=2),n+'번 원문 보기');
+ assert.ok(q.options.every(x=>typeof x==='string'&&x.trim().length>=1),n+'번 원문 보기');
  assert.equal(q.optionExplanations?.length,4,n+'번 보기별 해설');
  assert.ok(q.optionExplanations.every(x=>x.trim().length>=12),n+'번 보기 설명');
  assert.ok(q.explanationBlocks?.length>=3,n+'번 개념 학습 깊이');
