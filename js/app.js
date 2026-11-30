@@ -2,7 +2,7 @@ import { renderReader } from "./reader.js";
 import { renderGrammar } from './grammar.js';
 import { renderConversation } from "./conversation.js";
 import { renderTheory, renderTheorySubject } from "./theory.js";
-import { unlock, lock, readJson } from "./crypto.js";
+import { unlock, restoreUnlock, lock, readJson } from "./crypto.js";
 
 const app = document.querySelector("#app");
 const actions = document.querySelector("#study-actions");
@@ -12,6 +12,7 @@ let unlocked = false;
 let routeVersion = 0;
 let disposeReader = null;
 let category = "전체";
+let authVersion = 0;
 
 /* ========================================
    Common helpers
@@ -47,7 +48,8 @@ function clearReader() {
    Login
 ======================================== */
 
-function login() {
+function login(message = "") {
+  const version = ++authVersion;
   document.title = "My Study";
   actions.hidden = true;
 
@@ -66,6 +68,13 @@ function login() {
   input.required = true;
   input.placeholder = "입장 코드 입력";
 
+  const rememberLabel = el("label", "login-remember");
+  const remember = el("input");
+  remember.type = "checkbox";
+  remember.checked = true;
+  rememberLabel.append(remember, document.createTextNode("이 기기에서 기억하기"));
+  const hint = el("p", "login-status", "개인 기기에서 사용하세요. ‘잠금’을 누르면 기기 기억도 삭제됩니다.");
+
   const submit = el("button", "login-primary", "입장하기");
 
   submit.type = "submit";
@@ -73,8 +82,9 @@ function login() {
   const status = el("p", "login-status");
 
   status.setAttribute("role", "status");
+  status.textContent = message;
 
-  form.append(label, input, submit, status);
+  form.append(label, input, rememberLabel, hint, submit, status);
 
   box.append(title, el("p", "muted", "나만의 학습 공간"), form);
 
@@ -91,24 +101,12 @@ function login() {
     status.textContent = "자료 잠금을 해제하는 중입니다…";
 
     try {
-      subjects = (await unlock(input.value)).filter(
-        (subject) =>
-          subject &&
-          /^[a-z0-9-]+$/.test(subject.id) &&
-          subject.enabled !== false &&
-          typeof subject.name === "string" &&
-          Number.isInteger(subject.unitCount) &&
-          subject.unitCount > 0 &&
-          subject.unitCount <= 99,
-      );
-
+      const catalog = await unlock(input.value, {remember: remember.checked});
+      if (version !== authVersion) return;
       input.value = "";
-      unlocked = true;
-      actions.hidden = false;
-      category = "전체";
-
-      await router();
+      await enter(catalog);
     } catch (error) {
+      if (version !== authVersion) return;
       status.textContent =
         error.name === "OperationError"
           ? "입장 코드가 올바르지 않거나 자료가 손상되었습니다."
@@ -121,6 +119,41 @@ function login() {
       input.select();
     }
   });
+}
+
+async function enter(catalog) {
+  subjects = catalog.filter(
+    (subject) =>
+      subject &&
+      /^[a-z0-9-]+$/.test(subject.id) &&
+      subject.enabled !== false &&
+      typeof subject.name === "string" &&
+      Number.isInteger(subject.unitCount) &&
+      subject.unitCount > 0 &&
+      subject.unitCount <= 99,
+  );
+
+  unlocked = true;
+  actions.hidden = false;
+  category = "전체";
+
+  await router();
+}
+
+async function start() {
+  const version = ++authVersion;
+  actions.hidden = true;
+  const status = el("p", "login-status", "기억된 기기를 확인하는 중입니다…");
+  status.setAttribute("role", "status");
+  app.replaceChildren(status);
+  try {
+    const catalog = await restoreUnlock();
+    if (version !== authVersion) return;
+    if (catalog) await enter(catalog);
+    else login();
+  } catch {
+    if (version === authVersion) login("자동으로 열지 못했습니다. 입장 코드로 다시 시도해 주세요.");
+  }
 }
 
 /* ========================================
@@ -451,13 +484,12 @@ window.addEventListener("hashchange", router);
    navigation or restored from browser cache. */
 
 window.addEventListener("pagehide", () => {
-  if (!unlocked) return;
-
+  authVersion++;
   unlocked = false;
 
   routeVersion++;
 
-  lock();
+  lock({forget: false});
   clearReader();
 
   subjects = [];
@@ -467,4 +499,5 @@ window.addEventListener("pagehide", () => {
 
 /* Initialize */
 
-login();
+window.addEventListener("pageshow", event => { if (event.persisted) start(); });
+start();

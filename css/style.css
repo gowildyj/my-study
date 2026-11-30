@@ -322,6 +322,8 @@ button:focus-visible {
 .login-primary { min-height:48px; border:0; border-radius:8px; color:#fff; background:var(--primary); font-weight:600; }
 .login-primary:disabled { opacity:.55; }
 .login-status { min-height:1.5em; color:var(--muted); font-size:14px; }
+.login-remember { display:flex; align-items:center; gap:10px; min-height:44px; cursor:pointer; }
+.login-remember input { width:20px; height:20px; accent-color:var(--primary); }
 .study-home { display:grid; gap:16px; }
 .study-filters { display:flex; flex-wrap:wrap; gap:8px; }
 .study-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr)); gap:12px; }
