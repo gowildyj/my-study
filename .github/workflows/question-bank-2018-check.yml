@@ -1,0 +1,28 @@
+name: Validate Computer Architecture 2018 Exam
+on:
+  pull_request:
+    paths:
+      - 'scripts/ca2018-*.mjs'
+      - 'scripts/install-computer-architecture-2018.mjs'
+      - 'tests/computer-architecture-2018.mjs'
+      - '.github/workflows/question-bank-2018-check.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Syntax check for all exam scripts
+        run: |
+          node --check scripts/ca2018-helpers.mjs
+          node --check scripts/ca2018-q01-10.mjs
+          node --check scripts/ca2018-q11-21.mjs
+          node --check scripts/ca2018-q22-35.mjs
+          node --check scripts/install-computer-architecture-2018.mjs
+      - name: Verify answer sheet and study data
+        run: node tests/computer-architecture-2018.mjs
