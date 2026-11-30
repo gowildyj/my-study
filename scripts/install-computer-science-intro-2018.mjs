@@ -31,12 +31,12 @@ for(const [i,q] of questions.entries()){
  q.optionExplanations?.length!==4||q.explanationBlocks?.length<2||q.shuffleOptions!==false)throw Error('2018년 기출문항 검증 실패: '+n);
 }
 const figureSpecs=[
- {name:'q42-insertion-sort-stem',page:1,rect:[.061,.849,.419,.039],questions:[42],label:'42번 원본 삽입 정렬의 처리 순서 지문'},
+ {name:'q42-insertion-sort-stem',page:1,rect:[.060,.849,.437,.039],questions:[42],label:'42번 원본 삽입 정렬의 처리 순서 지문'},
  {name:'q43-bst-insertion',page:1,rect:[.647,.109,.193,.092],materialId:mid.bst,label:'43번 원본 이진 탐색 트리 삽입 그림 (a)~(d)'},
- {name:'q49-pipeline-description',page:1,rect:[.530,.819,.430,.076],questions:[49],label:'49번 원본 파이프라인의 시간적 병렬성 지문'},
- {name:'q53-sql-options',page:2,rect:[.055,.464,.226,.253],materialId:mid.sql,label:'53번 원본 SQL 코드 보기 ①~④'},
+ {name:'q49-pipeline-description',page:1,rect:[.530,.820,.430,.070],questions:[49],label:'49번 원본 파이프라인의 시간적 병렬성 지문'},
+ {name:'q53-sql-options',page:2,rect:[.055,.474,.226,.240],materialId:mid.sql,label:'53번 원본 SQL 코드 보기 ①~④'},
  {name:'q67-graph-options',page:3,rect:[.057,.587,.416,.371],materialId:mid.graph,label:'67번 원본 그래프·인접행렬·인접리스트 ①~④'},
- {name:'q69-c-swap-code',page:3,rect:[.531,.236,.428,.145],materialId:mid.swap,label:'69번 원본 C언어 main과 swap 함수 코드'}
+ {name:'q69-c-swap-code',page:3,rect:[.531,.236,.428,.140],materialId:mid.swap,label:'69번 원본 C언어 main과 swap 함수 코드'}
 ];
 const exec=promisify(execFile);
 async function extractImages(){
