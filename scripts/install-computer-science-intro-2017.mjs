@@ -32,9 +32,9 @@ for(const [i,q] of questions.entries()){
 }
 const figureSpecs=[
  {name:'q42-fractional-knapsack',page:1,rect:[.057,.693,.438,.084],questions:[42],label:'42번 원본 배낭 문제의 물체별 이익·무게 지문'},
- {name:'q45-bst',page:1,rect:[.635,.075,.205,.100],materialId:mid.bst,label:'45번 원본 이진 탐색 트리(BST) 그림'},
- {name:'q46-xor-truth-gates',page:1,rect:[.545,.228,.321,.175],materialId:mid.xor,label:'46번 원본 XOR 진리표 및 ①~④ 논리 게이트'},
- {name:'q48-direct-addressing',page:1,rect:[.566,.494,.342,.089],materialId:mid.direct,label:'48번 원본 직접 주소지정 방식의 명령어·기억장치 그림'},
+ {name:'q45-bst',page:1,rect:[.635,.077,.205,.092],materialId:mid.bst,label:'45번 원본 이진 탐색 트리(BST) 그림'},
+ {name:'q46-xor-truth-gates',page:1,rect:[.520,.226,.352,.174],materialId:mid.xor,label:'46번 원본 XOR 진리표 및 ①~④ 논리 게이트'},
+ {name:'q48-direct-addressing',page:1,rect:[.566,.474,.342,.107],materialId:mid.direct,label:'48번 원본 직접 주소지정 방식의 명령어·기억장치 그림'},
  {name:'q50-db-definition',page:1,rect:[.527,.771,.431,.040],questions:[50],label:'50번 원본 데이터베이스 정의·괄호 지문'},
  {name:'q69-lan-description',page:2,rect:[.527,.742,.430,.071],questions:[69],label:'69번 원본 버스형 LAN 위상구조 조건 지문'}
 ];
