@@ -609,3 +609,86 @@ a.theory-card {
     grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
   }
 }
+
+
+/* ----------------------------------------------------------
+ * Compact past-paper study mode. Scoped to shared quiz engine,
+ * leaving grammar/conversation and lesson cards unchanged.
+ * ---------------------------------------------------------- */
+.theory-quiz { gap: 14px; min-width: 0; }
+.theory-quiz > .theory-card {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+}
+.theory-quiz .extra-question { margin: 2px 0 6px; font-size: clamp(17px, 3.8vw, 21px); line-height: 1.65; }
+.theory-quiz .choice-list { display: grid; gap: 0; width: 100%; border-top: 1px solid var(--border); }
+.theory-quiz .theory-option {
+  appearance: none;
+  display: grid; grid-template-columns: 24px minmax(0,1fr);
+  align-items: start; gap: 9px;
+  width: 100%; min-height: 48px;
+  margin: 0; padding: 12px 3px;
+  border: 0 !important; border-bottom: 1px solid var(--border) !important;
+  border-radius: 0; background: transparent;
+  color: var(--text); font: inherit;
+  line-height: 1.65; text-align: left; white-space: normal;
+  overflow-wrap: anywhere;
+}
+.theory-quiz .theory-option:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+.theory-quiz .theory-option.theory-selected:not(.correct):not(.wrong) {
+  color: var(--primary); background: var(--primary-light);
+}
+.theory-quiz .theory-option.correct { color: #166534; background: #effaf2; }
+.theory-quiz .theory-option.wrong { color: #b42318; background: #fff1f1; }
+.theory-quiz .exam-choice-number { font-variant-numeric: tabular-nums; font-weight: 700; }
+.theory-quiz .exam-choice-text { min-width: 0; font-weight: 400; }
+.theory-quiz .exam-feedback {
+  padding: 14px 0 0; margin-top: 2px;
+  border-top: 1px solid var(--border);
+  color: var(--text); background: transparent;
+  display: grid; gap: 14px;
+}
+.theory-quiz .exam-status { display: inline-block; justify-self: start; font-size: 15px; }
+.theory-quiz .exam-status.correct { color: #15803d; }
+.theory-quiz .exam-status.wrong { color: #c02626; }
+.theory-quiz .exam-detail { display: grid; gap: 11px; color: var(--text); }
+.theory-quiz .exam-detail > :first-child { margin-top: 0; }
+.theory-quiz .exam-detail .theory-block-heading { margin: 10px 0 0; font-size: 16px; }
+.theory-quiz .exam-detail .theory-text,
+.theory-quiz .exam-text-fallback { margin: 0; line-height: 1.85; white-space: pre-line; }
+.theory-quiz .exam-detail .theory-important,
+.theory-quiz .exam-detail .theory-note {
+  padding: 1px 0 1px 11px; margin: 3px 0;
+  background: transparent; color: var(--text);
+  border: 0; border-left: 2px solid var(--border); border-radius: 0;
+  font-weight: 400;
+}
+.theory-quiz .exam-detail .theory-important { font-weight: 600; border-left-color: var(--primary); }
+.theory-quiz .exam-detail .theory-formula { border: 0; padding: 8px 0; background: transparent; }
+.theory-quiz .exam-choice-analysis { display: grid; gap: 0; margin-top: 3px; }
+.theory-quiz .exam-analysis-title { margin: 0 0 7px; font-size: 16px; }
+.theory-quiz .exam-analysis-line {
+  display: grid; grid-template-columns: 21px minmax(0,1fr); gap: 8px;
+  padding: 9px 0; border-top: 1px solid var(--border);
+  line-height: 1.7;
+}
+.theory-quiz .exam-analysis-number { font-weight: 700; font-size: 14px; color: var(--muted); }
+.theory-quiz .exam-analysis-line.is-answer .exam-analysis-number { color: #15803d; }
+.theory-quiz .exam-analysis-line p { margin: 0; }
+.theory-quiz .theory-figure { margin: 4px 0 9px; }
+.theory-quiz .theory-image { display: block; width: 100%; max-width: 100%; height: auto; max-height: 460px; object-fit: contain; }
+.theory-quiz .theory-figure figcaption { color: var(--muted); }
+.theory-quiz .theory-table-wrap { margin: 3px 0; }
+.theory-quiz .theory-table th,
+.theory-quiz .theory-table td { padding: 8px 9px; font-size: 13px; }
+.theory-quiz .exam-detail .theory-steps { gap: 7px; }
+.theory-quiz .exam-detail .theory-step { grid-template-columns: 24px minmax(0,1fr); gap: 7px; }
+.theory-quiz .exam-detail .theory-step-number { width: 22px; height: 22px; }
+@media (max-width: 599px) {
+  .theory-quiz .theory-option { padding: 11px 1px; grid-template-columns: 21px minmax(0,1fr); gap: 6px; }
+  .theory-quiz .exam-detail .theory-table th,
+  .theory-quiz .exam-detail .theory-table td { font-size: 12px; padding: 7px 6px; }
+}
