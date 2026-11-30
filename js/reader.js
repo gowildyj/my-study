@@ -18,6 +18,8 @@ export function renderReader(container,subject,unit) {
   const heading=el('div','page-heading'); const back=el('a','back-button','‹'); back.href=`#/${subject.id}`; back.setAttribute('aria-label','단원 목록으로 돌아가기'); heading.append(back,el('h1','',`${subject.unitLabel||'Unit'} ${unit.unit}`));
   const tabs=el('nav','tabs extended-tabs'); tabs.setAttribute('aria-label','학습 방식');
   const content=el('section','reader-card');
+  const translationControls=el('div','reader-translation-controls');
+  const translationButtons=new Map();
   const views=[['reading','본문'],['words','어휘목록'],['verbs','동사 활용'],['exercises','연습 문제']];
   const tabButtons=new Map();
   for(const [id,label] of views){const button=el('button','tab-button',label);button.type='button';button.addEventListener('click',()=>{currentView=id;updateView();});tabButtons.set(id,button);tabs.append(button);}
@@ -42,7 +44,7 @@ export function renderReader(container,subject,unit) {
   const vocabulary=createVocabulary(unit.words,audio);
   const verbs=createVerbView(unit.verbs,audio,unit.loadError);
   const exercises=createExerciseView(unit.exercises,unit.loadError);
-  function updateView(){audio.stopSpeech();if(dialog.open)dialog.close();for(const [id,button] of tabButtons){const active=id===currentView;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));}content.classList.toggle('vocabulary-view',currentView==='words'||currentView==='verbs'||currentView==='exercises');content.classList.remove('translations-hidden');content.replaceChildren();if(currentView==='words')content.append(vocabulary);else if(currentView==='verbs')content.append(verbs);else if(currentView==='exercises')content.append(exercises);else renderReading();}
-  container.replaceChildren(heading,audio.unitButton,tabs,content,dialog,audio.player);updateView();
+  function updateView(){audio.stopSpeech();if(dialog.open)dialog.close();for(const [id,button] of tabButtons){const active=id===currentView;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));}content.classList.toggle('vocabulary-view',currentView==='words'||currentView==='verbs'||currentView==='exercises');content.classList.remove('translations-hidden');content.replaceChildren();if(currentView==='words')content.append(vocabulary);else if(currentView==='verbs')content.append(verbs);else if(currentView==='exercises')content.append(exercises);else renderReading();const toggle=content.querySelector('.translation-toggle');if(toggle)translationButtons.set(currentView,toggle);const activeToggle=translationButtons.get(currentView);translationControls.replaceChildren(...(activeToggle?[activeToggle]:[]));translationControls.hidden=!activeToggle;}
+  container.replaceChildren(heading,audio.unitButton,tabs,translationControls,content,dialog,audio.player);updateView();
   return ()=>{if(dialog.open)dialog.close();audio.destroy();};
 }

@@ -95,12 +95,19 @@ try {
   await page.getByRole('button',{name:'연습 문제',exact:true}).click();assert.equal(await page.locator('.extra-question').count(),1);
   console.log('PASS: grammar reuses vocabulary/conjugation/audio controls, preserves duplicate meanings, supports search/masking, MCQ only.');
   await mount('reader',{id:'reader'},reader);await translationCheck();
+  assert.ok(await page.locator('.reader-translation-controls').evaluate(row=>{
+    const tabs=row.previousElementSibling,content=row.nextElementSibling;
+    return tabs.classList.contains('tabs')&&content.classList.contains('reader-card')&&
+      tabs.getBoundingClientRect().bottom<=row.getBoundingClientRect().top&&row.getBoundingClientRect().bottom<=content.getBoundingClientRect().top;
+  }),'translation row is directly below tabs and outside reading content');
   await page.getByRole('button',{name:'번역 숨기기',exact:true}).click();
-  await page.getByRole('button',{name:'동사 활용',exact:true}).click();await translationCheck(page.locator('.reader-card'));
+  await page.getByRole('button',{name:'동사 활용',exact:true}).click();await translationCheck();
   await page.getByRole('button',{name:'어휘목록',exact:true}).click();await page.getByRole('button',{name:'본문',exact:true}).click();await hidden(page.locator('[data-study-translation]').first());
   await page.getByRole('button',{name:'번역 보기',exact:true}).click();
-  await page.getByRole('button',{name:'동사 활용',exact:true}).click();await translationCheck(page.locator('.reader-card'));
+  await page.getByRole('button',{name:'동사 활용',exact:true}).click();await translationCheck();
   await page.getByRole('button',{name:'연습 문제',exact:true}).click();assert.equal(await page.locator('.extra-question').count(),1);await translationCheck();
+  assert.equal(await page.locator('.reader-card .translation-toggle').count(),0);
+  assert.equal(await page.locator('.reader-translation-controls .translation-toggle').count(),1);
   await noOverflow();
   await page.evaluate(async question=>{window.disposeView?.();const {renderQuiz}=await import('/js/exam.js');renderQuiz(document.querySelector('#app'),[{...question,id:'compact',source:'practice'}],{mode:'exam'});},choice);
   await compactChoices();await page.locator('.extra-choice').nth(1).click();assert.equal(await page.locator('.theory-selected').count(),1);

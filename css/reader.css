@@ -548,3 +548,5 @@ body:has(.word-sheet[open]) {
   .word-row > button.vocabulary-cell { min-height: 44px; padding: 8px; }
   .word-row .vocabulary-cell-text { overflow-wrap: anywhere; word-break: normal; }
 }
+
+.reader-translation-controls { margin-bottom:16px; }
