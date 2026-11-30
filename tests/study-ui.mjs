@@ -40,8 +40,15 @@ async function translationCheck(scope=page){
   await toggle.click();await hidden(meaning);await scope.getByRole('button',{name:'번역 보기',exact:true}).click();await visible(meaning);
 }
 async function compactChoices(){
-  const rows=await page.locator('.choice-list').first().locator('.extra-choice').evaluateAll(nodes=>nodes.map(node=>({top:node.getBoundingClientRect().top,bottom:node.getBoundingClientRect().bottom,height:node.getBoundingClientRect().height,border:getComputedStyle(node).borderTopWidth})));
-  assert.equal(rows.length,4);assert.ok(rows.every(row=>row.height<44&&row.border==='0px'));assert.ok(rows.slice(1).every((row,i)=>Math.abs(row.top-rows[i].bottom)<1),'choices form consecutive compact rows');
+  const isExam=await page.locator('.theory-quiz').count()>0;
+  const rows=await page.locator('.choice-list').first().locator('.extra-choice').evaluateAll(nodes=>nodes.map(node=>({top:node.getBoundingClientRect().top,bottom:node.getBoundingClientRect().bottom,height:node.getBoundingClientRect().height,border:getComputedStyle(node).borderTopWidth,borderBottom:getComputedStyle(node).borderBottomWidth,borderRadius:getComputedStyle(node).borderRadius})));
+  assert.equal(rows.length,4);
+  if(isExam){
+    assert.ok(rows.every(row=>row.height>=44&&row.border==='0px'&&row.borderBottom==='1px'&&row.borderRadius==='0px'), 'exam choices: touch-friendly, borderless divider rows');
+  }else{
+    assert.ok(rows.every(row=>row.height<44&&row.border==='0px'));
+  }
+  assert.ok(rows.slice(1).every((row,i)=>Math.abs(row.top-rows[i].bottom)<1),'choices form consecutive rows');
 }
 async function noOverflow(){assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'no horizontal page overflow');}
 try {
