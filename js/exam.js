@@ -139,6 +139,40 @@ export function renderQuiz(
     }
   }
 
+
+  /* Neutral learning feedback: status is colored, explanations are not. */
+  function renderFeedback(card,q,correct) {
+    const feedback=el("section","exam-feedback");
+    feedback.setAttribute("aria-label","정답 해설");
+    const status=el("strong",`exam-status ${correct?"correct":"wrong"}`,correct?"정답입니다.":"오답입니다.");
+    feedback.append(status);
+    const body=el("div","exam-detail");
+    if(Array.isArray(q.explanationBlocks) && q.explanationBlocks.length && typeof renderBlocks==="function"){
+      renderBlocks(body,q.explanationBlocks);
+    } else if(q.explanation){
+      body.append(el("p","exam-text-fallback",q.explanation));
+    }
+    if(body.childElementCount)feedback.append(body);
+    if(Array.isArray(q.optionExplanations) && q.optionExplanations.length===4){
+      const explanations=el("section","exam-choice-analysis");
+      explanations.append(el("h4","exam-analysis-title","선택지 하나씩 이해하기"));
+      q.optionExplanations.forEach((why,i)=>{
+        if(!why)return;
+        const item=el("div","exam-analysis-line");
+        item.append(el("span","exam-analysis-number",String(i+1)),el("p","",why));
+        if(i===q.answer)item.classList.add("is-answer");
+        explanations.append(item);
+      });
+      feedback.append(explanations);
+    }
+    card.append(feedback);
+  }
+
+  function optionContent(node,position,text){
+    node.append(el("span","exam-choice-number",String(position+1)),el("span","exam-choice-text",text));
+    return node;
+  }
+
   /* Result screen */
 
   function renderResult(root) {
@@ -183,38 +217,14 @@ export function renderQuiz(
       renderQuestionContent(card, q);
 
       const choices = el("div", "choice-list");
-      for (const [position, optionIndex] of order.entries()) {
-        const option = el(
-          "div",
-          "extra-choice theory-option",
-          `${position + 1}. ${q.options[optionIndex]}`,
-        );
-
-        option.classList.toggle("correct", optionIndex === q.answer);
-
-        option.classList.toggle(
-          "wrong",
-          optionIndex === selected && optionIndex !== q.answer,
-        );
-
+      for(const [position,optionIndex] of order.entries()){
+        const option=optionContent(el("div","extra-choice theory-option"),position,q.options[optionIndex]);
+        option.classList.toggle("correct",optionIndex===q.answer);
+        option.classList.toggle("wrong",optionIndex===selected&&optionIndex!==q.answer);
         choices.append(option);
       }
       card.append(choices);
-
-      const feedback = el(
-        "div",
-        `extra-feedback ${correctAnswer ? "correct" : "wrong"}`,
-      );
-
-      feedback.append(
-        el("strong", "", correctAnswer ? "정답입니다." : "오답입니다."),
-      );
-
-      if (q.explanation) {
-        feedback.append(el("p", "", q.explanation));
-      }
-
-      card.append(feedback);
+      renderFeedback(card,q,correctAnswer);
       root.append(card);
     }
 
@@ -226,7 +236,7 @@ export function renderQuiz(
   /* Question screen */
 
   function render() {
-    const root = el("section", "theory-stack");
+    const root = el("section", "theory-stack theory-quiz");
 
     host.replaceChildren(root);
 
@@ -284,59 +294,25 @@ export function renderQuiz(
     /* Options */
 
     const choices = el("div", "choice-list");
-    order.forEach((optionIndex, position) => {
-      const control = button(
-        `${position + 1}. ${q.options[optionIndex]}`,
-        () => {
-          if (mode === "study" && responses.has(q.id)) return;
-
-          responses.set(q.id, optionIndex);
-          render();
-        },
-        "extra-choice theory-option",
-      );
-
-      control.setAttribute("aria-pressed", String(selected === optionIndex));
-
-      control.classList.toggle("theory-selected", selected === optionIndex);
-
-      if (graded) {
-        control.disabled = true;
-
-        control.classList.toggle("correct", optionIndex === q.answer);
-
-        control.classList.toggle(
-          "wrong",
-          selected === optionIndex && optionIndex !== q.answer,
-        );
+    order.forEach((optionIndex,position)=>{
+      const control=button("",()=>{
+        if(mode==="study"&&responses.has(q.id))return;
+        responses.set(q.id,optionIndex);render();
+      },"extra-choice theory-option");
+      optionContent(control,position,q.options[optionIndex]);
+      control.setAttribute("aria-pressed",String(selected===optionIndex));
+      control.classList.toggle("theory-selected",selected===optionIndex);
+      if(graded){
+        control.disabled=true;
+        control.classList.toggle("correct",optionIndex===q.answer);
+        control.classList.toggle("wrong",selected===optionIndex&&optionIndex!==q.answer);
       }
-
       choices.append(control);
     });
     card.append(choices);
 
-    /* Immediate feedback */
-
-    if (graded) {
-      const correct = isCorrect(q);
-
-      const feedback = el(
-        "div",
-        `extra-feedback ${correct ? "correct" : "wrong"}`,
-      );
-
-      feedback.setAttribute("role", "status");
-
-      feedback.append(
-        el("strong", "", correct ? "정답입니다." : "오답입니다."),
-      );
-
-      if (q.explanation) {
-        feedback.append(el("p", "", q.explanation));
-      }
-
-      card.append(feedback);
-    }
+    /* Colored correctness label; all educational explanations remain neutral. */
+    if(graded)renderFeedback(card,q,isCorrect(q));
 
     root.append(card);
 
