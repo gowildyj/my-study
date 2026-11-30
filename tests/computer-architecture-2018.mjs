@@ -1,0 +1,34 @@
+import assert from 'node:assert/strict';
+import {answerKey,answerGroups,mid} from '../scripts/ca2018-helpers.mjs';
+import first from '../scripts/ca2018-q01-10.mjs';
+import second from '../scripts/ca2018-q11-21.mjs';
+import third from '../scripts/ca2018-q22-35.mjs';
+import {validateBank} from '../js/exam.js';
+const questions=[...first,...second,...third];
+assert.equal(answerGroups.join(' '),'44241 21343 41343 44213 22312 24314 31411','2018 2학기 컴퓨터구조 35개 공개 정답표');
+assert.equal(questions.length,35,'35문항 전체 수록');
+assert.equal(new Set(questions.map(q=>q.id)).size,35,'문항 ID 중복 금지');
+for(const [i,q] of questions.entries()){
+  const n=i+1;
+  assert.equal(q.id,'ca-2018-2-'+String(n).padStart(2,'0'),n+'번 ID');
+  assert.equal(q.answer,Number(answerKey[i])-1,n+'번 정답');
+  assert.equal(q.options.length,4,n+'번 선택지');
+  assert.equal(q.optionExplanations.length,4,n+'번 선택지별 해설');
+  assert.ok(q.optionExplanations.every(t=>t.length>=12),n+'번 선택지별 해설 누락');
+  assert.ok(q.explanationBlocks.length>=2,n+'번 개념 해설 누락');
+  assert.ok(q.explanationBlocks.some(b=>b.type==='heading'),n+'번 개념 설명 제목');
+  assert.ok(q.explanationBlocks.some(b=>b.type==='text'),n+'번 개념 설명 본문');
+  assert.ok(JSON.stringify(q.explanationBlocks).length>450,n+'번 해설의 깊이');
+  assert.equal(q.shuffleOptions,false,n+'번 원본 보기 순서 보존');
+  assert.equal(q.sourceLabel,'2018학년도 2학기 컴퓨터구조 '+n+'번');
+}
+for(const n of [6,7,8])assert.equal(questions[n-1].materialId,mid.addressing,'원본 공통 주소 그림');
+for(const n of [12,13,14,15])assert.equal(questions[n-1].materialId,mid.cpu,'원본 공통 처리장치 그림');
+for(const n of [17,18,19,20,21])assert.equal(questions[n-1].materialId,mid.control,'원본 공통 제어장치 그림');
+for(const n of [30,31])assert.equal(questions[n-1].materialId,mid.memory,'원본 공통 메모리 지문');
+const exam={id:'ca-2018-2',year:2018,title:'2018 기말',questionIds:questions.map(q=>q.id)};
+const materials=Object.fromEntries(Object.values(mid).map(id=>[id,{blocks:[{type:'image',src:'data:image/png;base64,dGVzdA=='}]}]));
+validateBank({questions,materials,exams:[exam]});
+assert.equal(questions.find(q=>q.id==='ca-2018-2-15').answer,2,'제어단어 27비트');
+assert.equal(questions.find(q=>q.id==='ca-2018-2-35').answer,0,'파이프라인 처리기');
+console.log('PASS: 2018 컴퓨터구조 35문항, 원문 순서·정답표, 오답별 설명 140개, 공통 그림 연결, 기존 시험 엔진 호환성');
