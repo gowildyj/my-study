@@ -457,6 +457,25 @@ const key = {
     ]
   }
 };
+
+// 7~9번은 각각 독립적으로 학습해도 이해할 수 있도록 전체 주소지정방식 비교를 제공합니다.
+const addressingReference = [
+  {type:"heading",text:"주소지정방식 비교 · 한 문제로 전체 복습"},
+  {type:"table",headers:["방식","피연산자를 찾는 방법","이 그림에서 값"],rows:[
+    ["즉치","명령어 안에 들어 있는 숫자 자체","500"],
+    ["직접","A가 기억장치 주소: AC=M[A]","M[500]=818"],
+    ["간접","A→M[A]를 주소로 다시 사용: AC=M[M[A]]","M[818]=456"],
+    ["레지스터","R1 값 자체: AC=R1","400"],
+    ["레지스터 간접","R1을 주소로 사용: AC=M[R1]","M[400]=800"],
+    ["인덱스","EA=A+R1, AC=M[EA]","M[900]=458"],
+    ["상대","EA=PC+A, AC=M[EA]","M[758]=700 (인출 후 PC=258)"]
+  ]},
+  {type:"note",text:"EA는 ‘데이터가 저장된 주소’입니다. AC에 적재될 값은 보통 M[EA]를 한 번 더 확인합니다. 단, 즉치·레지스터 지정은 값 자체를 사용합니다."}
+];
+for(const num of ["08","09"]){
+  const target=key[num];
+  target.explanationBlocks.push(...addressingReference);
+}
 for(const q of seed.questions){
   const n=q.id.match(/-(\d\d)$/)?.[1];
   const content=key[n];
@@ -487,7 +506,7 @@ async function installFigures(pdfPath){
                    caption:"기출문제 원본 그림 (2019학년도 2학기, 1쪽)"};
       if(f.material){
         const material=seed.materials[f.material];
-        material.blocks=[{type:"heading",text:"7~9번 공통 그림 · 원본 시험지"},image,...material.blocks.filter(b=>b.type!=="note"&&b.type!=="heading")];
+        material.blocks=[{type:"heading",text:"7~9번 공통 그림 · 원본 시험지"},image,{type:"text",text:"원본 그림의 숫자와 표를 그대로 보고 푸세요. 주소지정방식별 풀이와 전체 개념 비교는 정답을 선택한 뒤 표시됩니다."}];
       } else {
         for(const n of f.questions){
           const q=seed.questions.find(q=>q.id.endsWith("-"+n));
