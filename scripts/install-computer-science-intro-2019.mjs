@@ -68,13 +68,15 @@ const subjectId=existingSubject?.id||'computer-science-intro';
 if(!/^[a-z0-9-]+$/.test(subjectId))throw Error('과목 ID 오류');
 const newSubject={id:subjectId,name:'컴퓨터과학개론',category:existingSubject?.category||'컴퓨터',
   type:'theory',unitCount:existingSubject?.unitCount||1,unitLabel:existingSubject?.unitLabel||'강',
-  description:'컴퓨터과학개론 기출문제 · 상세 개념 해설',
+  description:existingSubject?.description||'컴퓨터과학개론 기출문제 · 상세 개념 해설',
   availableUnits:[...new Set([...(existingSubject?.availableUnits||[]),1])].sort((a,b)=>a-b),
   unitTitles:existingSubject?.unitTitles||['기출문제 핵심 개념']
 };
 const folder=join(root,'private/data',subjectId);
 const bankPath=join(folder,'question-bank.json');
 const unitPath=join(folder,'unit-01.json');
+let unitExists=false;
+try{await stat(unitPath);unitExists=true}catch(e){if(e.code!=='ENOENT')throw e}
 let bank={questions:[],materials:{},exams:[]};
 try{bank=JSON.parse(await readFile(bankPath,'utf8'))}catch(e){if(e.code!=='ENOENT')throw e}
 if(!Array.isArray(bank.questions)||!Array.isArray(bank.exams)||!bank.materials||typeof bank.materials!=='object'||Array.isArray(bank.materials))throw Error('기존 문제은행의 형식이 예상과 다릅니다.');
@@ -122,9 +124,9 @@ if(index>=0)catalog[index]={...catalog[index],...newSubject};
 else catalog.push(newSubject);
 const pairs=[
  [bankPath,JSON.stringify(output,null,2)+'\n'],
- [catalogPath,JSON.stringify(catalog,null,2)+'\n'],
- [unitPath,JSON.stringify(studyUnit,null,2)+'\n']
+ [catalogPath,JSON.stringify(catalog,null,2)+'\n']
 ];
+if(!unitExists)pairs.push([unitPath,JSON.stringify(studyUnit,null,2)+'\n']);
 const temps=[];
 try{
  for(const [dest,content] of pairs){
@@ -136,5 +138,6 @@ try{
 }catch(e){for(const [tmp] of temps)await rm(tmp,{force:true});throw e}
 console.log('컴퓨터과학개론 신규 과목 + 2019년 2학기 기출 35문항 등록 완료.');
 console.log('원본 그림 '+specs.length+'개 추출 / 69번 복수 정답 ②·④ 인정 / 기존 학습 자료 보존.');
+if(unitExists)console.log('기존 unit-01.json 파일은 변경하지 않았습니다.');
 console.log('private/ 원본만 수정했습니다. 암호화된 vault/는 변경하지 않았습니다.');
 console.log('다음: npm run encrypt → 암호화된 vault/data/subjects.json.enc와 vault/data/'+subjectId+'/ 파일만 GitHub에 푸시하세요.');
