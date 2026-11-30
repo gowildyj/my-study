@@ -17,7 +17,7 @@ for(const [i,q] of questions.entries()){
   assert.ok(q.optionExplanations.every(t=>t.length>=12),n+'번 선택지별 해설 누락');
   assert.ok(q.explanationBlocks.length>=2,n+'번 개념 해설 누락');
   assert.ok(q.explanationBlocks.some(b=>b.type==='heading'),n+'번 개념 설명 제목');
-  assert.ok(q.explanationBlocks.some(b=>b.type==='text'),n+'번 개념 설명 본문');
+  assert.ok(q.explanationBlocks.some(b=>['text','steps','table'].includes(b.type)),n+'번 개념 설명 본문 또는 풀이 구조');
   assert.ok(JSON.stringify(q.explanationBlocks).length>450,n+'번 해설의 깊이');
   assert.equal(q.shuffleOptions,false,n+'번 원본 보기 순서 보존');
   assert.equal(q.sourceLabel,'2018학년도 2학기 컴퓨터구조 '+n+'번');
