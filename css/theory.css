@@ -692,3 +692,20 @@ a.theory-card {
   .theory-quiz .exam-detail .theory-table th,
   .theory-quiz .exam-detail .theory-table td { font-size: 12px; padding: 7px 6px; }
 }
+
+
+/* 기출문제 이미지: 전체 표시, 원본 비율 유지 */
+.theory-quiz .theory-image {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: none;
+  height: auto;
+  object-fit: contain;
+}
+
+.theory-quiz .theory-figure {
+  min-width: 0;
+  max-width: 100%;
+  overflow: visible;
+}
