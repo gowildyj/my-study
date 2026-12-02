@@ -5,6 +5,15 @@
 
 import { readJson } from "./crypto.js";
 import { renderQuiz, shuffle, validateBank } from "./exam.js";
+import { introBank, isIntroSubject } from "./data/computer-science-intro.js";
+
+function hasPracticeTab(subject) {
+  return isIntroSubject(subject) || subject.id === "computer-architecture";
+}
+
+function getPracticeBank(subject, loadBank) {
+  return isIntroSubject(subject) ? Promise.resolve(validateBank(introBank)) : loadBank();
+}
 
 /* Common helpers */
 
@@ -412,7 +421,7 @@ function startQuiz(host, questions, bank, options = {}) {
 
 /* Unit-specific questions */
 
-function renderUnitQuizMenu(host, questions, bank, onExit) {
+function renderUnitQuizMenu(host, questions, bank, onExit, studyOnly = false) {
   if (!questions.length) {
     empty(host);
     return;
@@ -429,7 +438,7 @@ function renderUnitQuizMenu(host, questions, bank, onExit) {
 
   function launch(random) {
     startQuiz(host, random ? shuffle(questions) : questions, bank, {
-      mode: mode.select.value,
+      mode: studyOnly ? "study" : mode.select.value,
       mixOptions: mix.input.checked,
       onExit,
     });
@@ -444,7 +453,7 @@ function renderUnitQuizMenu(host, questions, bank, onExit) {
 
   card.append(
     el("h3", "", `전체 ${questions.length}문제`),
-    mode.wrapper,
+    studyOnly ? el("p", "muted", "학습 모드 · 즉시 채점 및 해설") : mode.wrapper,
     mix.wrapper,
     actions,
   );
@@ -513,7 +522,12 @@ function renderPastExams(host, bank, onExit) {
 
 /* Mock examination */
 
-function renderMockExam(host, subject, bank, onExit) {
+function renderMockExam(host, subject, bank, onExit, practiceOnly = false) {
+  const bankQuestions = practiceOnly ? bank.questions.filter(q => q.source === "practice") : bank.questions;
+  if (!bankQuestions.length) {
+    empty(host, "등록된 연습 문제가 없습니다.");
+    return;
+  }
   const card = el("section", "theory-card");
   const field = el("fieldset", "theory-fieldset");
 
@@ -523,7 +537,7 @@ function renderMockExam(host, subject, bank, onExit) {
   const inputs = [];
 
   for (let n = 1; n <= subject.unitCount; n++) {
-    if (!bank.questions.some((q) => q.units.includes(n))) {
+    if (!bankQuestions.some((q) => q.units.includes(n))) {
       continue;
     }
 
@@ -556,16 +570,18 @@ function renderMockExam(host, subject, bank, onExit) {
     ["20", "20문제"],
     ["30", "30문제"],
     ["50", "50문제"],
+    ...(practiceOnly ? [["100", "100문제"], ["all", "선택 범위 전체"]] : []),
   ]);
 
-  count.select.value = "30";
+  count.select.value = practiceOnly ? "all" : "30";
+  const order = createSelect("문제 순서", [["sequential", "순서대로"], ["random", "랜덤"]]);
 
   const mode = createSelect("채점 방식", [
     ["study", "학습 모드 · 즉시 채점"],
     ["exam", "시험 모드 · 일괄 채점"],
   ]);
 
-  mode.select.value = "exam";
+  mode.select.value = practiceOnly ? "study" : "exam";
 
   const mix = createCheck("선택지 섞기", "mix");
 
@@ -579,27 +595,29 @@ function renderMockExam(host, subject, bank, onExit) {
         .map((input) => Number(input.value)),
     );
 
-    return bank.questions.filter((q) => {
+    return bankQuestions.filter((q) => {
       const unitMatches = q.units.some((unit) => selected.has(unit));
 
       const sourceMatches =
-        source.select.value === "all" || q.source === source.select.value;
+        practiceOnly || source.select.value === "all" || q.source === source.select.value;
 
       return unitMatches && sourceMatches;
     });
   }
 
   const start = button(
-    "시험 시작",
+    practiceOnly ? "연습 문제 시작" : "시험 시작",
     () => {
       const pool = getPool();
 
       if (!pool.length) return;
 
-      const selected = shuffle(pool).slice(0, Number(count.select.value));
+      const ordered = practiceOnly && order.select.value === "sequential" ? pool : shuffle(pool);
+      const limit = count.select.value === "all" ? pool.length : Number(count.select.value);
+      const selected = ordered.slice(0, limit);
 
       startQuiz(host, selected, bank, {
-        mode: mode.select.value,
+        mode: practiceOnly ? "study" : mode.select.value,
         mixOptions: mix.input.checked,
         onExit,
       });
@@ -609,7 +627,7 @@ function renderMockExam(host, subject, bank, onExit) {
 
   function update() {
     const total = getPool().length;
-    const requested = Number(count.select.value);
+    const requested = count.select.value === "all" ? total : Number(count.select.value);
     const actual = Math.min(total, requested);
 
     status.textContent = `출제 가능 ${total}문제 · ${actual}문제 출제`;
@@ -623,10 +641,11 @@ function renderMockExam(host, subject, bank, onExit) {
   }
 
   card.append(
+    ...(practiceOnly ? [el("h3", "", isIntroSubject(subject) ? "시험 대비 예상 문제" : "연습 문제"), el("p", "muted", "학습 모드 · 답을 선택하면 바로 채점하고 해설을 확인합니다.")] : []),
     field,
-    source.wrapper,
+    ...(practiceOnly ? [] : [source.wrapper]),
     count.wrapper,
-    mode.wrapper,
+    ...(practiceOnly ? [order.wrapper] : [mode.wrapper]),
     mix.wrapper,
     status,
     start,
@@ -650,7 +669,7 @@ export function renderTheorySubject(app, subject) {
   let alive = true;
   let revision = 0;
 
-  const labels = ["강의별 학습", "기출 문제", "모의고사"];
+  const labels = ["강의별 학습", "기출 문제", hasPracticeTab(subject) ? "연습 문제" : "모의고사"];
 
   app.replaceChildren(heading(subject.name, "#/"), root);
 
@@ -698,7 +717,7 @@ export function renderTheorySubject(app, subject) {
     empty(content, "문제은행을 불러오는 중입니다.");
 
     try {
-      const bank = await loadBank();
+      const bank = label === "연습 문제" ? await getPracticeBank(subject, loadBank) : await loadBank();
 
       if (!alive || version !== revision) return;
 
@@ -707,7 +726,7 @@ export function renderTheorySubject(app, subject) {
       if (label === "기출 문제") {
         renderPastExams(content, bank, onExit);
       } else {
-        renderMockExam(content, subject, bank, onExit);
+        renderMockExam(content, subject, bank, onExit, label === "연습 문제");
       }
     } catch (error) {
       if (!alive || version !== revision) return;
@@ -781,7 +800,7 @@ export function renderTheory(app, subject, unit) {
     empty(content, "문제를 불러오는 중입니다.");
 
     try {
-      const bank = await loadBank();
+      const bank = label === "연습 문제" ? await getPracticeBank(subject, loadBank) : await loadBank();
 
       if (!alive || version !== revision) return;
 
@@ -791,7 +810,7 @@ export function renderTheory(app, subject, unit) {
         (q) => q.units.includes(unit.unit) && q.source === source,
       );
 
-      renderUnitQuizMenu(content, questions, bank, () => select(label));
+      renderUnitQuizMenu(content, questions, bank, () => select(label), source === "practice" && hasPracticeTab(subject));
     } catch (error) {
       if (!alive || version !== revision) return;
 

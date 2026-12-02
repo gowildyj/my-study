@@ -2,6 +2,7 @@ import { renderReader } from "./reader.js";
 import { renderGrammar } from './grammar.js';
 import { renderConversation } from "./conversation.js";
 import { renderTheory, renderTheorySubject } from "./theory.js";
+import { introUnits, getIntroUnit, isIntroSubject } from "./data/computer-science-intro.js";
 import { unlock, restoreUnlock, lock, readJson } from "./crypto.js";
 
 const app = document.querySelector("#app");
@@ -131,7 +132,14 @@ async function enter(catalog) {
       Number.isInteger(subject.unitCount) &&
       subject.unitCount > 0 &&
       subject.unitCount <= 99,
-  );
+  ).map((subject) => isIntroSubject(subject) ? {
+    ...subject,
+    category: "방송통신대학교",
+    unitCount: introUnits.length,
+    availableUnits: introUnits.map(unit => unit.unit),
+    unitTitles: introUnits.map(unit => unit.title),
+    description: "15강 · 개념 정리 · 공식·계산 · 기출 및 예상문제",
+  } : subject);
 
   unlocked = true;
   actions.hidden = false;
@@ -393,7 +401,7 @@ async function router() {
        Language subjects retain unit-extra.json. */
 
     const [unit, extra] = await Promise.all([
-      readJson(`${base}.json`),
+      isIntroSubject(subject) ? Promise.resolve(getIntroUnit(number)) : readJson(`${base}.json`),
 
       subject.type === "theory"
         ? Promise.resolve(null)
