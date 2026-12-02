@@ -35,6 +35,10 @@ jobs:
         run: node tests/exam-partial-results.mjs
       - name: Validate complete computer science intro explanations
         run: node tests/intro-detailed-content.mjs
+      - name: Validate AI literacy study bank
+        run: |
+          node --check js/data/ai-literacy.js
+          node tests/ai-literacy-practice.mjs
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3
         with:

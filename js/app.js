@@ -4,6 +4,7 @@ import { renderConversation } from "./conversation.js";
 import { renderTheory, renderTheorySubject } from "./theory.js";
 import { introUnits, getIntroUnit, isIntroSubject } from "./data/computer-science-intro.js";
 import { architectureUnits, getArchitectureUnit, isArchitectureSubject } from "./data/computer-architecture.js";
+import { aiLiteracySubject, isAiLiteracySubject, getAiLiteracyUnit } from "./data/ai-literacy.js";
 import { unlock, restoreUnlock, lock, readJson } from "./crypto.js";
 
 const app = document.querySelector("#app");
@@ -124,7 +125,7 @@ function login(message = "") {
 }
 
 async function enter(catalog) {
-  subjects = catalog.filter(
+  subjects = [...catalog.filter(subject => !isAiLiteracySubject(subject)), aiLiteracySubject].filter(
     (subject) =>
       subject &&
       /^[a-z0-9-]+$/.test(subject.id) &&
@@ -412,7 +413,7 @@ async function router() {
        Language subjects retain unit-extra.json. */
 
     const [unit, extra] = await Promise.all([
-      isIntroSubject(subject) ? Promise.resolve(getIntroUnit(number)) : isArchitectureSubject(subject) ? Promise.resolve(getArchitectureUnit(number)) : readJson(`${base}.json`),
+      isIntroSubject(subject) ? Promise.resolve(getIntroUnit(number)) : isArchitectureSubject(subject) ? Promise.resolve(getArchitectureUnit(number)) : isAiLiteracySubject(subject) ? Promise.resolve(getAiLiteracyUnit(number)) : readJson(`${base}.json`),
 
       subject.type === "theory"
         ? Promise.resolve(null)

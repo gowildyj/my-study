@@ -7,14 +7,15 @@ import { readJson } from "./crypto.js";
 import { renderQuiz, shuffle, validateBank } from "./exam.js";
 import { introBank, isIntroSubject } from "./data/computer-science-intro.js";
 import { architectureBank, isArchitectureSubject } from "./data/computer-architecture.js";
+import { aiLiteracyBank, isAiLiteracySubject } from "./data/ai-literacy.js";
 import { repairPastBank, createExamDiagram } from "./data/past-display-repairs.js";
 
 function hasPracticeTab(subject) {
-  return isIntroSubject(subject) || isArchitectureSubject(subject);
+  return isIntroSubject(subject) || isArchitectureSubject(subject) || isAiLiteracySubject(subject);
 }
 
 function getPracticeBank(subject, loadBank) {
-  return isIntroSubject(subject) ? Promise.resolve(validateBank(introBank)) : isArchitectureSubject(subject) ? Promise.resolve(validateBank(architectureBank)) : loadBank();
+  return isIntroSubject(subject) ? Promise.resolve(validateBank(introBank)) : isArchitectureSubject(subject) ? Promise.resolve(validateBank(architectureBank)) : isAiLiteracySubject(subject) ? Promise.resolve(validateBank(aiLiteracyBank)) : loadBank();
 }
 
 /* Common helpers */
@@ -691,7 +692,7 @@ export function renderTheorySubject(app, subject) {
   let alive = true;
   let revision = 0;
 
-  const labels = ["강의별 학습", "기출 문제", hasPracticeTab(subject) ? "연습 문제" : "모의고사"];
+  const labels = isAiLiteracySubject(subject) ? ["강의별 학습", "연습 문제"] : ["강의별 학습", "기출 문제", hasPracticeTab(subject) ? "연습 문제" : "모의고사"];
 
   app.replaceChildren(heading(subject.name, "#/"), root);
 
@@ -783,9 +784,9 @@ export function renderTheory(app, subject, unit) {
     "핵심 요약",
     "상세 이론",
     "개념 암기",
-    "공식·계산",
+    isAiLiteracySubject(subject) ? "비교·정리" : "공식·계산",
     "연습 문제",
-    "기출 문제",
+    ...(isAiLiteracySubject(subject) ? [] : ["기출 문제"]),
   ];
 
   app.replaceChildren(
@@ -814,6 +815,7 @@ export function renderTheory(app, subject, unit) {
         renderConcepts(content, unit.concepts ?? []);
         return;
 
+      case "비교·정리":
       case "공식·계산":
         renderCards(content, unit.formulas ?? []);
         return;
