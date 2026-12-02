@@ -147,6 +147,9 @@ async function enter(catalog) {
     availableUnits: architectureUnits.map(unit => unit.unit),
     unitTitles: architectureUnits.map(unit => unit.title),
     description: "15강 · 상세 이론 · 공식·계산 · 기출 및 예상문제",
+  } : subject.id === "english-conversation-2" ? {
+    ...subject,
+    unitLabel: "Lesson",
   } : subject);
 
   unlocked = true;
