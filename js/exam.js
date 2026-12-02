@@ -186,9 +186,10 @@ export function renderQuiz(
   /* Result screen */
 
   function renderResult(root) {
-    const total = rows.length;
-    const correct = rows.filter(({ q }) => isCorrect(q)).length;
-    const wrong = rows.filter(({ q }) => !isCorrect(q)).map(({ q }) => q);
+    const reviewed = rows.filter(({ q }) => mode === "exam" || responses.has(q.id));
+    const total = reviewed.length;
+    const correct = reviewed.filter(({ q }) => isCorrect(q)).length;
+    const wrong = reviewed.filter(({ q }) => !isCorrect(q)).map(({ q }) => q);
 
     const score = total ? Math.round((correct / total) * 100) : 0;
 
@@ -200,7 +201,9 @@ export function renderQuiz(
       el(
         "p",
         "muted",
-        `전체 ${total}문제 · 정답 ${correct} · 오답 ${wrong.length}`,
+        mode === "study"
+          ? `응답 ${total} / ${rows.length}문제 · 정답 ${correct} · 오답 ${wrong.length} · 미응답 ${rows.length - total} (채점 제외)`
+          : `전체 ${total}문제 · 정답 ${correct} · 오답 ${wrong.length}`,
       ),
     );
 
@@ -218,6 +221,7 @@ export function renderQuiz(
     /* Answer review */
 
     for (const [i, { q, order }] of rows.entries()) {
+      if (mode === "study" && !responses.has(q.id)) continue;
       const selected = responses.get(q.id);
       const correctAnswer = isCorrect(q);
       const card = el("article", "theory-card");
@@ -351,7 +355,7 @@ export function renderQuiz(
     const submit = button(
       mode === "exam" ? "시험 제출" : "학습 결과 보기",
       () => {
-        if (responses.size !== rows.length) return;
+        if (mode === "exam" ? responses.size !== rows.length : responses.size === 0) return;
 
         finished = true;
         render();
@@ -359,7 +363,7 @@ export function renderQuiz(
       "extra-primary",
     );
 
-    submit.disabled = responses.size !== rows.length;
+    submit.disabled = mode === "exam" ? responses.size !== rows.length : responses.size === 0;
 
     root.append(submit);
 

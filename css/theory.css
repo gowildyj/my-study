@@ -709,3 +709,13 @@ a.theory-card {
   max-width: 100%;
   overflow: visible;
 }
+
+/* Preserve full figure aspect ratio; redraw verified exam diagrams as scalable vector graphics. */
+.theory-quiz .theory-image, .theory-image { max-width: 100%; max-height: none; width: auto; height: auto; object-fit: contain; }
+.theory-figure { min-width: 0; max-width: 100%; overflow: visible; }
+.theory-image-zoom { display: block; padding: 0; border: 0; background: transparent; max-width: 100%; margin: 0 auto; cursor: zoom-in; }
+.exam-redrawn-diagram { display: block; max-width: 100%; width: 100%; height: auto; margin: 8px auto; color: var(--text); overflow: visible; background: transparent; }
+.theory-image-dialog { max-width: 96vw; max-height: 92vh; padding: 12px; overflow: auto; border: 1px solid var(--border, #aaa); border-radius: 10px; color: var(--text); background: var(--surface, #fff); }
+.theory-image-dialog::backdrop { background: rgba(0,0,0,.65); }
+.theory-image-dialog img { display: block; max-width: none; width: max(100%, 600px); height: auto; margin-top: 12px; }
+.theory-quiz .theory-code { white-space: pre-wrap; overflow-wrap: anywhere; }

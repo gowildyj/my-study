@@ -31,6 +31,8 @@ jobs:
           node --check js/data/computer-architecture.js
       - name: Validate original architecture study bank
         run: node tests/computer-architecture-practice.mjs
+      - name: Validate question display and partial study results
+        run: node tests/exam-partial-results.mjs
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3
         with:

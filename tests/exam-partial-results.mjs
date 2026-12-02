@@ -1,0 +1,20 @@
+import assert from "node:assert/strict";
+import { repairPastBank,createExamDiagram } from "../js/data/past-display-repairs.js";
+import { renderQuiz,validateBank } from "../js/exam.js";
+class Element { constructor(tag){this.tagName=tag;this.children=[];this.textContent="";this.disabled=false;this.classList={toggle(){},add(){}};this.handlers={};} append(...x){this.children.push(...x)} replaceChildren(...x){this.children=x} setAttribute(){} addEventListener(n,f){this.handlers[n]=f} get childElementCount(){return this.children.length} }
+globalThis.document={createElement:t=>new Element(t),createElementNS:(_,t)=>new Element(t)};
+const q=(id)=>({id,source:"past",prompt:id,options:["a","b","c","d"],answer:0,units:[1],blocks:[{type:"image",src:"x"}],explanation:"설명"});
+const bank=repairPastBank({questions:[q("ca-2018-2-24"),q("ca-2018-2-12"),q("other")],materials:{"ca-2018-2-cpu-original":{blocks:[{type:"image"}]}},exams:[]});
+validateBank(bank);assert.equal(bank.questions[0].blocks[0].type,"code");assert.equal(bank.questions[0].blocks.length,1);assert.match(bank.questions[1].prompt,/㉯와 ㉱/);assert.equal(bank.questions[2].blocks[0].type,"image");assert.equal(bank.materials["ca-2018-2-cpu-original"].blocks[0].kind,"cpu");
+for(const kind of ["cpu","bst","gates","erd","tree","graph"]) assert.ok(createExamDiagram(kind).children.length>0);
+const walk=n=>[n,...n.children.flatMap(walk)];
+const btn=(host,t)=>walk(host).find(e=>e.tagName==="button"&&e.textContent===t);
+const click=e=>{assert.ok(e&&!e.disabled);e.handlers.click()};
+const host=new Element("main");const list=[q("a"),q("b"),q("c")];
+renderQuiz(host,list,{mode:"study"});assert.ok(btn(host,"학습 결과 보기").disabled);
+click(walk(host).find(e=>e.tagName==="button"&&e.className==="extra-choice theory-option"));
+click(btn(host,"다음 문제"));click(btn(host,"다음 문제"));
+const opts=walk(host).filter(e=>e.tagName==="button"&&e.className==="extra-choice theory-option");click(opts[1]);click(btn(host,"학습 결과 보기"));
+const texts=walk(host).map(e=>e.textContent);assert.ok(texts.includes("50점"));assert.ok(texts.some(t=>t.includes("응답 2 / 3문제")&&t.includes("미응답 1")));assert.ok(!texts.includes("QUESTION 2"));assert.ok(texts.includes("QUESTION 3"));click(btn(host,"틀린 문제 다시 풀기"));assert.ok(btn(host,"학습 결과 보기").disabled);
+renderQuiz(host,list,{mode:"exam"});click(walk(host).find(e=>e.tagName==="button"&&e.className==="extra-choice theory-option"));assert.ok(btn(host,"시험 제출").disabled);
+console.log("PASS: question repair, vector diagrams, partial study result and exam-mode guard");

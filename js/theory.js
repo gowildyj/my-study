@@ -7,6 +7,7 @@ import { readJson } from "./crypto.js";
 import { renderQuiz, shuffle, validateBank } from "./exam.js";
 import { introBank, isIntroSubject } from "./data/computer-science-intro.js";
 import { architectureBank, isArchitectureSubject } from "./data/computer-architecture.js";
+import { repairPastBank, createExamDiagram } from "./data/past-display-repairs.js";
 
 function hasPracticeTab(subject) {
   return isIntroSubject(subject) || isArchitectureSubject(subject);
@@ -73,11 +74,11 @@ function createBankLoader(subject) {
       pending = readJson(`data/${subject.id}/question-bank.json`, true)
         .then((data) =>
           validateBank(
-            data ?? {
+            repairPastBank(data ?? {
               questions: [],
               materials: {},
               exams: [],
-            },
+            }),
           ),
         )
         .catch((error) => {
@@ -139,6 +140,11 @@ export function renderBlocks(host, blocks = []) {
       case "image":
         host.append(createImage(block));
         break;
+      case "examDiagram": {
+        const diagram = createExamDiagram(block.kind);
+        if (diagram) { const figure = el("figure", "theory-figure"); figure.append(diagram); host.append(figure); }
+        break;
+      }
 
       case "steps":
         host.append(createSteps(block));
@@ -223,7 +229,22 @@ function createImage(block) {
     { once: true },
   );
 
-  figure.append(image);
+  const link = document.createElement("button");
+  link.type = "button";
+  link.className = "theory-image-zoom";
+  link.setAttribute("aria-label", "그림 확대");
+  link.append(image);
+  link.addEventListener("click", () => {
+    const dialog = document.createElement("dialog");
+    dialog.className = "theory-image-dialog";
+    const close = button("닫기", () => dialog.close());
+    const enlarged = document.createElement("img");
+    enlarged.src = src; enlarged.alt = image.alt;
+    dialog.append(close, enlarged);
+    dialog.addEventListener("close", () => dialog.remove(), { once: true });
+    document.body.append(dialog); dialog.showModal(); close.focus();
+  });
+  figure.append(link);
 
   if (block.caption) {
     figure.append(el("figcaption", "muted", block.caption));
