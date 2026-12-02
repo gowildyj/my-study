@@ -6,13 +6,14 @@
 import { readJson } from "./crypto.js";
 import { renderQuiz, shuffle, validateBank } from "./exam.js";
 import { introBank, isIntroSubject } from "./data/computer-science-intro.js";
+import { architectureBank, isArchitectureSubject } from "./data/computer-architecture.js";
 
 function hasPracticeTab(subject) {
-  return isIntroSubject(subject) || subject.id === "computer-architecture";
+  return isIntroSubject(subject) || isArchitectureSubject(subject);
 }
 
 function getPracticeBank(subject, loadBank) {
-  return isIntroSubject(subject) ? Promise.resolve(validateBank(introBank)) : loadBank();
+  return isIntroSubject(subject) ? Promise.resolve(validateBank(introBank)) : isArchitectureSubject(subject) ? Promise.resolve(validateBank(architectureBank)) : loadBank();
 }
 
 /* Common helpers */
@@ -641,7 +642,7 @@ function renderMockExam(host, subject, bank, onExit, practiceOnly = false) {
   }
 
   card.append(
-    ...(practiceOnly ? [el("h3", "", isIntroSubject(subject) ? "시험 대비 예상 문제" : "연습 문제"), el("p", "muted", "학습 모드 · 답을 선택하면 바로 채점하고 해설을 확인합니다.")] : []),
+    ...(practiceOnly ? [el("h3", "", hasPracticeTab(subject) ? "시험 대비 예상 문제" : "연습 문제"), el("p", "muted", "학습 모드 · 답을 선택하면 바로 채점하고 해설을 확인합니다.")] : []),
     field,
     ...(practiceOnly ? [] : [source.wrapper]),
     count.wrapper,
@@ -820,7 +821,7 @@ export function renderTheory(app, subject, unit) {
     }
   }
 
-  select(isIntroSubject(subject) ? "상세 이론" : labels[0]);
+  select(hasPracticeTab(subject) ? "상세 이론" : labels[0]);
 
   return () => {
     alive = false;
