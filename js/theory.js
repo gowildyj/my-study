@@ -820,7 +820,7 @@ export function renderTheory(app, subject, unit) {
     }
   }
 
-  select(labels[0]);
+  select(isIntroSubject(subject) ? "상세 이론" : labels[0]);
 
   return () => {
     alive = false;
