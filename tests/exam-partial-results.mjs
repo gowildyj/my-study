@@ -6,6 +6,17 @@ globalThis.document={createElement:t=>new Element(t),createElementNS:(_,t)=>new 
 const q=(id)=>({id,source:"past",prompt:id,options:["a","b","c","d"],answer:0,units:[1],blocks:[{type:"image",src:"x"}],explanation:"설명"});
 const bank=repairPastBank({questions:[q("ca-2018-2-24"),q("ca-2018-2-12"),q("other")],materials:{"ca-2018-2-cpu-original":{blocks:[{type:"image"}]}},exams:[]});
 validateBank(bank);assert.equal(bank.questions[0].blocks[0].type,"code");assert.equal(bank.questions[0].blocks.length,1);assert.match(bank.questions[1].prompt,/㉯와 ㉱/);assert.equal(bank.questions[2].blocks[0].type,"image");assert.equal(bank.materials["ca-2018-2-cpu-original"].blocks[0].kind,"cpu");
+const controlBank=repairPastBank({questions:[18,19,20,21].map(n=>({...q("ca-2019-2-pilot-"+n),materialId:"ca-2019-2-control-diagram"})),materials:{"ca-2019-2-control-diagram":{blocks:[{type:"image",src:"original"}]}},exams:[]});
+validateBank(controlBank);
+assert.match(controlBank.questions[0].prompt,/㉰/);
+assert.match(controlBank.questions[0].options[2],/시프터/);
+assert.equal(controlBank.questions[0].answer,0);
+assert.match(controlBank.questions[1].prompt,/MUX1에서 ㉮로.*6비트.*㉯/);
+assert.equal(controlBank.questions[1].answer,0);
+assert.match(controlBank.questions[2].prompt,/㉮/);
+assert.equal(controlBank.questions[2].answer,2);
+assert.equal(controlBank.questions[3].prompt,"ca-2019-2-pilot-21");
+assert.equal(controlBank.materials["ca-2019-2-control-diagram"].blocks[0].src,"original");
 for(const kind of ["cpu","bst","gates","erd","tree","graph"]) assert.ok(createExamDiagram(kind).children.length>0);
 const walk=n=>[n,...n.children.flatMap(walk)];
 const btn=(host,t)=>walk(host).find(e=>e.tagName==="button"&&e.textContent===t);

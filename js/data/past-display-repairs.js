@@ -31,6 +31,45 @@ const materials = {
   "cs-intro-2019-postorder-tree":[diagram("tree")],
   "cs-intro-2019-graph-adjacency":[diagram("graph"),table(["","1","2","3","4"],[["1","0","1","0","1"],["2","1","0","1","0"],["3","0","1","0","1"],["4","1","0","1","0"]])],
 };
+// 2019 final exam page 2: question labels refer to the original common diagram.
+// Apply these changes after decrypting; never rewrite encrypted original files.
+const control2019 = {
+  "ca-2019-2-pilot-18": {
+    prompt:"그림에서 ㉰에 관련된 내용으로 적절한 것은?",
+    options:["처리장치로서 입력 16비트는 제어단어이다.","인코더로서 입력 16비트를 상태비트로 인코딩한다.","시프터로서 입력 16비트는 시프트 연산의 종류를 결정한다.","산술논리연산장치로서 입력 16비트는 산술논리연산의 종류를 결정한다."],
+    answer:0,
+    explanationBlocks:[
+      {type:"heading",text:"㉰는 처리장치"},
+      text("㉮는 제어주소 레지스터(CAR), ㉯는 제어기억장치의 구성, ㉰는 처리장치이다. 제어기억장치 ROM에서 1~16번 비트가 ㉱ 경로를 통해 처리장치로 전달된다."),
+      table(["필드","역할","비트"],[["A","출발 레지스터","3"],["B","출발 레지스터","3"],["D","도착 레지스터","3"],["F","ALU 연산","4"],["H","시프트 연산","3"]]),
+      {type:"important",text:"정답 ①. 16비트 전체는 처리장치 제어단어(3+3+3+4+3=16)이다."}
+    ],
+    optionExplanations:["정답. 처리장치는 16비트 제어단어에 따라 마이크로연산을 수행한다.","인코더가 아니라 처리장치이며 상태비트는 처리 결과로 생성된다.","시프트 연산은 H 필드가 지정한다. 16비트 전체가 시프트 제어용은 아니다.","ALU 연산은 F 필드가 지정한다. ALU는 처리장치의 일부이다."]
+  },
+  "ca-2019-2-pilot-19": {
+    prompt:"그림에서 만일 MUX1에서 ㉮로 입력되는 데이터가 6비트이고 다른 것은 변동이 없다면 ㉯는 어떻게 바뀌는가?",
+    answer:0,
+    explanationBlocks:[
+      {type:"heading",text:"㉯: 제어기억장치 ROM의 구성"},
+      text("원본 그림에서 MUX1의 출력과 CAR 주소 폭은 7비트이고 ROM 마이크로명령어는 27비트이다. 주소 폭이 6비트로 바뀌면 주소 개수와 ADRS 필드 폭이 함께 감소한다. 다른 제어 필드의 폭은 유지한다."),
+      table(["항목","기존","변경"],[["CAR 주소 폭","7비트","6비트"],["ROM 단어 수","128","64"],["제어단어","16비트","16비트"],["MUX1 선택","1비트","1비트"],["MUX2 선택","3비트","3비트"],["ADRS","7비트 (21~27번)","6비트 (21~26번)"],["마이크로명령어 폭","27비트","26비트"]]),
+      {type:"formula",text:"2^6 = 64\n16 + 1 + 3 + 6 = 26\nROM = 64 × 26"},
+      {type:"important",text:"정답 ①. 64워드 × 26비트."}
+    ],
+    optionExplanations:["정답. 2⁶=64개, 단어당 26비트.","기존 7비트 주소 구조이다.","256워드는 8비트 주소에서 가능하며 27비트는 기존 단어 폭이다.","256×28은 주소 폭이 8비트일 때의 구성이다."]
+  },
+  "ca-2019-2-pilot-20": {
+    prompt:"그림에서 ㉮에 들어갈 내용으로 적절한 것은?",
+    answer:2,
+    explanationBlocks:[
+      {type:"heading",text:"㉮: 제어주소 레지스터(CAR)"},
+      text("MUX1에서 선택한 외부 시작 주소 또는 내부 분기 주소를 받아 제어기억장치 ROM에 주소를 제공하는 레지스터이다. MUX2는 조건에 따라 CAR 적재 또는 증가를 제어한다."),
+      table(["구성요소","역할"],[["CAR","제어기억장치의 마이크로명령어 주소"],["PC","주기억장치의 다음 기계 명령어 주소"],["IR","인출한 기계 명령어"],["처리장치(㉰)","제어단어에 따른 데이터 처리"]]),
+      {type:"important",text:"정답 ③ 제어주소 레지스터."}
+    ],
+    optionExplanations:["처리장치는 ㉰이다.","제어장치는 CAR, 제어기억장치, MUX 등을 포함하는 전체 제어 구조이다.","정답. CAR는 ROM에 접근할 마이크로명령어 주소를 보관한다.","ALU는 처리장치 내부의 산술논리연산장치이다."]
+  }
+};
 export function repairPastBank(bank) {
   if(!bank || !Array.isArray(bank.questions)) return bank;
   const fixedMaterials={...bank.materials};
@@ -38,7 +77,7 @@ export function repairPastBank(bank) {
     if(Object.hasOwn(fixedMaterials,id)) fixedMaterials[id]={...fixedMaterials[id],blocks};
   const questions=bank.questions.map(q=>{
     if(q.source!=="past") return q;
-    let next=q;
+    let next=Object.hasOwn(control2019,q.id)?{...q,...control2019[q.id]}:q;
     if(byQuestion.has(q.id)) next={...q,blocks:[...byQuestion.get(q.id),...(q.blocks??[]).filter(b=>b.type!=="image")]};
     if(q.id==="ca-2018-2-12"){
       next={...next,prompt:"위 처리장치 구조도에서 ㉯와 ㉱에 해당하는 것은 각각 무엇인가?",
