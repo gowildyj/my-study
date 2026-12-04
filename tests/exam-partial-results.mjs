@@ -49,7 +49,7 @@ try {
       const expected=order==="random"?"original-b":"original-a";
       assert.ok(walk(pastHost).some(e=>e.textContent===expected),mode+" "+order+" first question");
       assert.ok(walk(pastHost).some(e=>e.textContent.includes("기출 "+(order==="random"?2:1)+"번")),"original source label");
-      assert.ok(walk(pastHost).some(e=>e.tagName==="button"&&e.textContent.includes("a")));
+      assert.ok(walk(pastHost).some(e=>e.className==="exam-choice-text"&&e.textContent==="a"));
     }
   }
   assert.deepEqual(pastBank.exams[0].questionIds,["a","b","c"]);
