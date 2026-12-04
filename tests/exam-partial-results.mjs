@@ -59,7 +59,7 @@ console.log("PASS: year-level past exam sequential/random selection");
 
 // Compare source installer and runtime repairs against original 2018 page 2.
 const original2018=(await import("../scripts/ca2018-q11-21.mjs")).default;
-const sample2018={questions:original2018,materials:{"ca-2018-2-control-original":{blocks:[{type:"image",src:"original"}]}},exams:[]};
+const sample2018={questions:original2018,materials:Object.fromEntries(original2018.filter(q=>q.materialId).map(q=>[q.materialId,{blocks:[{type:"image",src:"original"}]}])),exams:[]};
 const fixed2018=repairPastBank(sample2018);
 validateBank(fixed2018);
 const lookup18=n=>fixed2018.questions.find(q=>q.id==="ca-2018-2-"+n);
