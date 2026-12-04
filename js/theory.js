@@ -486,7 +486,7 @@ function renderUnitQuizMenu(host, questions, bank, onExit, studyOnly = false) {
 
 /* Previous examinations */
 
-function renderPastExams(host, bank, onExit) {
+export function renderPastExams(host, bank, onExit) {
   host.replaceChildren();
 
   const byId = new Map(bank.questions.map((q) => [q.id, q]));
@@ -515,27 +515,30 @@ function renderPastExams(host, bank, onExit) {
 
     const card = el("article", "theory-card");
 
+    const order = createSelect("문제 순서", [
+      ["sequential", "순서대로"],
+      ["random", "랜덤"],
+    ]);
+    order.select.value = "sequential";
+
+    const launch = (mode) => startQuiz(
+      host,
+      order.select.value === "random" ? shuffle(questions) : questions,
+      bank,
+      { mode, onExit },
+    );
+
     const actions = el("div", "theory-actions");
 
     actions.append(
-      button("학습 모드", () => {
-        startQuiz(host, questions, bank, {
-          mode: "study",
-          onExit,
-        });
-      }),
-
-      button("시험 모드", () => {
-        startQuiz(host, questions, bank, {
-          mode: "exam",
-          onExit,
-        });
-      }),
+      button("학습 모드", () => launch("study")),
+      button("시험 모드", () => launch("exam")),
     );
 
     card.append(
       el("h3", "", exam.title),
       el("p", "muted", `${questions.length}문제`),
+      order.wrapper,
       actions,
     );
 

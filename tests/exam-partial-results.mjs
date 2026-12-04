@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { repairPastBank,createExamDiagram } from "../js/data/past-display-repairs.js";
 import { renderQuiz,validateBank } from "../js/exam.js";
+import { renderPastExams } from "../js/theory.js";
 class Element { constructor(tag){this.tagName=tag;this.children=[];this.textContent="";this.disabled=false;this.classList={toggle(){},add(){}};this.handlers={};} append(...x){this.children.push(...x)} replaceChildren(...x){this.children=x} setAttribute(){} addEventListener(n,f){this.handlers[n]=f} get childElementCount(){return this.children.length} }
 globalThis.document={createElement:t=>new Element(t),createElementNS:(_,t)=>new Element(t)};
 const q=(id)=>({id,source:"past",prompt:id,options:["a","b","c","d"],answer:0,units:[1],blocks:[{type:"image",src:"x"}],explanation:"설명"});
@@ -29,3 +30,29 @@ const opts=walk(host).filter(e=>e.tagName==="button"&&e.className==="extra-choic
 const texts=walk(host).map(e=>e.textContent);assert.ok(texts.includes("50점"));assert.ok(texts.some(t=>t.includes("응답 2 / 3문제")&&t.includes("미응답 1")));assert.ok(!texts.includes("QUESTION 2"));assert.ok(texts.includes("QUESTION 3"));click(btn(host,"틀린 문제 다시 풀기"));assert.ok(btn(host,"학습 결과 보기").disabled);
 renderQuiz(host,list,{mode:"exam"});click(walk(host).find(e=>e.tagName==="button"&&e.className==="extra-choice theory-option"));assert.ok(btn(host,"시험 제출").disabled);
 console.log("PASS: question repair, vector diagrams, partial study result and exam-mode guard");
+
+// Test sequential and random year-level past exams in both grading modes.
+const pastQuestions=["a","b","c"].map((id,i)=>({...q(id),prompt:"original-"+id,sourceLabel:"기출 "+(i+1)+"번",blocks:[]}));
+const pastBank={questions:pastQuestions,materials:{},exams:[{id:"year",year:2019,title:"2019",questionIds:["a","b","c"]}]};
+const pastHost=new Element("main");
+const oldRandom=Math.random;
+try {
+  Math.random=()=>0;
+  for (const mode of ["학습 모드","시험 모드"]) {
+    for (const order of ["sequential","random"]) {
+      renderPastExams(pastHost,pastBank,()=>{});
+      const select=walk(pastHost).find(e=>e.tagName==="select");
+      assert.equal(select.value,"sequential");
+      assert.deepEqual(select.children.map(e=>e.value),["sequential","random"]);
+      select.value=order;
+      click(btn(pastHost,mode));
+      const expected=order==="random"?"original-b":"original-a";
+      assert.ok(walk(pastHost).some(e=>e.textContent===expected),mode+" "+order+" first question");
+      assert.ok(walk(pastHost).some(e=>e.textContent.includes("기출 "+(order==="random"?2:1)+"번")),"original source label");
+      assert.ok(walk(pastHost).some(e=>e.tagName==="button"&&e.textContent.includes("a")));
+    }
+  }
+  assert.deepEqual(pastBank.exams[0].questionIds,["a","b","c"]);
+  assert.deepEqual(pastQuestions.map(q=>q.id),["a","b","c"]);
+} finally { Math.random=oldRandom; }
+console.log("PASS: year-level past exam sequential/random selection");
