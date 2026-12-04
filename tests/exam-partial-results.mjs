@@ -56,3 +56,28 @@ try {
   assert.deepEqual(pastQuestions.map(q=>q.id),["a","b","c"]);
 } finally { Math.random=oldRandom; }
 console.log("PASS: year-level past exam sequential/random selection");
+
+// Compare source installer and runtime repairs against original 2018 page 2.
+const original2018=(await import("../scripts/ca2018-q11-21.mjs")).default;
+const sample2018={questions:original2018,materials:{"ca-2018-2-control-original":{blocks:[{type:"image",src:"original"}]}},exams:[]};
+const fixed2018=repairPastBank(sample2018);
+validateBank(fixed2018);
+const lookup18=n=>fixed2018.questions.find(q=>q.id==="ca-2018-2-"+n);
+assert.match(JSON.stringify(lookup18(11).explanationBlocks),/10~13/);
+assert.match(lookup18(12).prompt,/㉯와 ㉱/);
+assert.match(lookup18(15).prompt,/40개의 레지스터.*㉰는 20개의 연산, ㉱는 12개의 연산/);
+assert.equal(lookup18(15).options[lookup18(15).answer],"27");
+assert.match(lookup18(18).prompt,/㉮로.*7비트.*㉯/);
+assert.equal(lookup18(18).options[lookup18(18).answer],"128 × 27");
+assert.match(lookup18(19).prompt,/㉰/);
+assert.match(lookup18(19).options[2],/시프터/);
+assert.equal(lookup18(19).answer,0);
+assert.match(lookup18(20).prompt,/㉮/);
+assert.equal(lookup18(20).options[lookup18(20).answer],"제어주소 레지스터");
+assert.equal(lookup18(21).answer,1);
+assert.equal(fixed2018.materials["ca-2018-2-control-original"].blocks[0].src,"original");
+for(const n of [11,12,13,14,15,16,17,18,19,20,21]){
+ const item=lookup18(n);
+ assert.equal(item.answer,original2018.find(q=>q.id===item.id).answer);
+}
+console.log("PASS: 2018 original question label, numeric conditions and explanations");

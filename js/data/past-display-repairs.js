@@ -70,6 +70,81 @@ const control2019 = {
     optionExplanations:["처리장치는 ㉰이다.","제어장치는 CAR, 제어기억장치, MUX 등을 포함하는 전체 제어 구조이다.","정답. CAR는 ROM에 접근할 마이크로명령어 주소를 보관한다.","ALU는 처리장치 내부의 산술논리연산장치이다."]
   }
 };
+// 2018 final exam, original PDF page 2. Correct the displayed data
+// after decryption, without changing any private vault files.
+const control2018 = {
+  "ca-2018-2-11": {
+    explanationBlocks:[
+      {type:"heading",text:"제어단어의 16비트 구성"},
+      table(["필드","비트","역할"],[["A","1~3 (3)","출발 레지스터"],["B","4~6 (3)","출발 레지스터"],["D","7~9 (3)","도착 레지스터"],["F","10~13 (4)","ALU 연산"],["H","14~16 (3)","시프트 연산"]]),
+      {type:"formula",text:"3 + 3 + 3 + 4 + 3 = 16"},
+      {type:"important",text:"정답 ④. H는 시프터 연산 선택 필드이다."}
+    ]
+  },
+  "ca-2018-2-13": {
+    options:["마이크로프로그램의 조건부 분기를 구현하는데 필요하다.","데이터를 비트단위로 이동시키는 시프트 연산을 수행한다.","산술논리연산을 수행한다.","제어장치에서 처리장치를 제어하기 위해 필요한 정보가 저장되는 장소이다."]
+  },
+  "ca-2018-2-15": {
+    prompt:"위 그림에서 레지스터 세트에 40개의 레지스터가 있고, ㉰는 20개의 연산, ㉱는 12개의 연산을 수행한다고 가정했을 때 제어단어는 총 몇 비트가 되겠는가?",
+    options:["24","25","27","28"],
+    answer:2,
+    explanationBlocks:[
+      {type:"heading",text:"㉰는 ALU, ㉱는 시프터"},
+      text("원본 시험지의 ALU 연산 수는 20개이다. A와 B는 40개 레지스터와 외부 입력을, D는 40개 레지스터와 도착 없음 선택을 구분한다. 각 41가지 선택에는 6비트가 필요하다."),
+      table(["필드","선택 수","최소 비트"],[["A","40+1","6"],["B","40+1","6"],["D","40+1","6"],["F (㉰)","20","5"],["H (㉱)","12","4"]]),
+      {type:"formula",text:"6 + 6 + 6 + 5 + 4 = 27비트"},
+      {type:"important",text:"정답 ③. 27비트. 20개 ALU 연산은 4비트(16개)로 부족하므로 5비트가 필요하다."}
+    ],
+    optionExplanations:["24비트는 필요한 27비트보다 적다.","25비트도 A/B/D, F, H를 모두 표현하기에 부족하다.","정답. 18+5+4=27비트.","28비트는 필요한 최소 비트 수보다 크다."]
+  },
+  "ca-2018-2-18": {
+    prompt:"그림에서 만일 MUX 1에서 ㉮로 입력되는 데이터가 7비트이고 다른 것은 변동이 없다면 ㉯는 어떻게 바뀌는가?",
+    options:["64 × 26","128 × 27","256 × 28","512 × 28"],
+    answer:1,
+    explanationBlocks:[
+      {type:"heading",text:"㉮는 CAR, ㉯는 제어기억장치 ROM 구성"},
+      text("원본 그림에서 주소 폭은 6비트, 마이크로명령어 폭은 26비트이다. 주소 폭을 7비트로 늘리면 ROM 단어 수와 내부 분기 주소(ADRS)의 폭이 함께 변한다. 제어단어와 MUX 선택 필드는 그대로 유지한다."),
+      table(["항목","기존","변경"],[["CAR 주소 폭","6비트","7비트"],["ROM 단어 수","64","128"],["처리장치 제어단어","16","16"],["MUX1","1","1"],["MUX2","3","3"],["ADRS","6 (21~26번)","7 (21~27번)"],["마이크로명령어 폭","26","27"]]),
+      {type:"formula",text:"2^7 = 128\n16 + 1 + 3 + 7 = 27\nROM = 128 × 27"},
+      {type:"important",text:"정답 ②. 128 × 27."}
+    ],
+    optionExplanations:["기존 6비트 주소 구성이다.","정답. 128워드, 단어당 27비트이다.","8비트 주소일 때의 구성이다.","512워드에는 9비트 주소가 필요하며 단어 폭도 29비트가 된다."]
+  },
+  "ca-2018-2-19": {
+    prompt:"그림에서 ㉰에 관련된 내용으로 적절한 것은?",
+    options:["처리장치로서 입력 16비트는 제어단어이다.","인코더로서 입력 16비트를 상태비트로 인코딩한다.","시프터로서 입력 16비트는 시프트 연산의 종류를 결정한다.","산술논리연산장치로서 입력 16비트는 산술논리연산의 종류를 결정한다."],
+    answer:0,
+    explanationBlocks:[
+      {type:"heading",text:"㉰는 처리장치"},
+      text("그림에서 ROM의 1~16번 비트가 ㉱ 경로로 처리장치(㉰)에 전달된다. 16비트 전체는 A/B/D/F/H 필드로 이루어진 제어단어이다. 처리 결과의 상태비트는 ㉲ 경로로 MUX2에 전달된다."),
+      table(["필드","역할","비트"],[["A","출발 레지스터","3"],["B","출발 레지스터","3"],["D","도착 레지스터","3"],["F","ALU 연산","4"],["H","시프트 연산","3"]]),
+      {type:"important",text:"정답 ①. ㉰는 처리장치이며 입력 16비트는 제어단어이다."}
+    ],
+    optionExplanations:["정답. 처리장치 전체를 제어하는 16비트이다.","인코더가 아니라 처리장치이다. 상태비트는 연산 결과를 반영한다.","시프터는 처리장치의 일부이며 H 필드로 제어한다.","ALU는 처리장치의 일부이며 F 필드로 제어한다."]
+  },
+  "ca-2018-2-20": {
+    prompt:"그림에서 ㉮에 들어갈 내용으로 적절한 것은?",
+    options:["처리장치","제어장치","제어주소 레지스터","산술논리연산장치"],
+    answer:2,
+    explanationBlocks:[
+      {type:"heading",text:"㉮는 제어주소 레지스터(CAR)"},
+      text("MUX1이 선택한 주소를 받아 제어기억장치 ROM의 마이크로명령어를 지정한다. MUX2는 조건에 따라 CAR를 적재하거나 증가시킨다."),
+      table(["기호","역할"],[["㉮","CAR (제어주소 레지스터)"],["㉯","제어기억장치 ROM의 구성"],["㉰","처리장치"],["㉱","16비트 제어단어"],["㉲","상태비트"]]),
+      {type:"important",text:"정답 ③. 제어주소 레지스터."}
+    ],
+    optionExplanations:["처리장치는 ㉰이다.","제어장치는 CAR, ROM, MUX 등을 포함하는 전체 구조이다.","정답. CAR는 마이크로명령어 주소를 저장한다.","ALU는 처리장치 내부의 연산장치이다."]
+  },
+  "ca-2018-2-21": {
+    prompt:"다음과 같은 연산을 수행하려 할 때 그림에서 제어기억장치의 26개 비트에 대한 설명으로 잘못된 것은?",
+    explanationBlocks:[
+      {type:"heading",text:"26비트 마이크로명령어의 필드"},
+      {type:"formula",text:"R4 ← 0\nif (S=1) then (CAR←37) else (CAR←CAR+1)"},
+      table(["비트","역할"],[["1~16","R4←0 처리장치 제어"],["17","MUX1=0 (내부 주소 선택)"],["18~20","MUX2=110 (S=1 조건)"],["21~26","ADRS=37=100101₂"]]),
+      {type:"important",text:"정답 ②. 내부 주소 37로 분기하므로 17번 비트는 0이어야 한다."}
+    ],
+    optionExplanations:["옳다. R4에 0을 저장하도록 처리장치를 제어한다.","잘못된 설명. 내부 ADRS를 선택하는 MUX1의 값은 0이다.","옳다. MUX2가 S=1인 조건을 선택한다.","옳다. 마지막 6비트는 분기 주소 37이다."]
+  }
+};
 export function repairPastBank(bank) {
   if(!bank || !Array.isArray(bank.questions)) return bank;
   const fixedMaterials={...bank.materials};
@@ -77,7 +152,7 @@ export function repairPastBank(bank) {
     if(Object.hasOwn(fixedMaterials,id)) fixedMaterials[id]={...fixedMaterials[id],blocks};
   const questions=bank.questions.map(q=>{
     if(q.source!=="past") return q;
-    let next=Object.hasOwn(control2019,q.id)?{...q,...control2019[q.id]}:q;
+    let next=Object.hasOwn(control2019,q.id)?{...q,...control2019[q.id]}:Object.hasOwn(control2018,q.id)?{...q,...control2018[q.id]}:q;
     if(byQuestion.has(q.id)) next={...q,blocks:[...byQuestion.get(q.id),...(q.blocks??[]).filter(b=>b.type!=="image")]};
     if(q.id==="ca-2018-2-12"){
       next={...next,prompt:"위 처리장치 구조도에서 ㉯와 ㉱에 해당하는 것은 각각 무엇인가?",
