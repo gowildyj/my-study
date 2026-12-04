@@ -145,6 +145,318 @@ const control2018 = {
     optionExplanations:["옳다. R4에 0을 저장하도록 처리장치를 제어한다.","잘못된 설명. 내부 ADRS를 선택하는 MUX1의 값은 0이다.","옳다. MUX2가 S=1인 조건을 선택한다.","옳다. 마지막 6비트는 분기 주소 37이다."]
   }
 };
+// Original 2017 final exam, page 2.
+const fixes2017 = {
+  "ca-2017-2-11": {
+    "explanationBlocks": [
+      {
+        "type": "heading",
+        "text": "제어단어 16비트 구성"
+      },
+      {
+        "type": "table",
+        "headers": [
+          "필드",
+          "비트",
+          "역할"
+        ],
+        "rows": [
+          [
+            "A",
+            "3",
+            "출발 레지스터"
+          ],
+          [
+            "B",
+            "3",
+            "출발 레지스터"
+          ],
+          [
+            "D",
+            "3",
+            "도착 레지스터"
+          ],
+          [
+            "F",
+            "4",
+            "ALU 연산"
+          ],
+          [
+            "H",
+            "3",
+            "시프터 연산"
+          ]
+        ]
+      },
+      {
+        "type": "formula",
+        "text": "3+3+3+4+3=16"
+      },
+      {
+        "type": "important",
+        "text": "정답 ④. H는 상태값이 아니라 시프트 연산을 선택한다."
+      }
+    ],
+    "optionExplanations": [
+      "옳다. A와 B는 출발 레지스터를 선택한다.",
+      "옳다. D는 도착 레지스터를 선택한다.",
+      "옳다. F는 ALU 연산을 선택한다.",
+      "부적절하다. H는 시프터 연산 선택 필드이다."
+    ]
+  },
+  "ca-2017-2-12": {
+    "explanationBlocks": [
+      {
+        "type": "heading",
+        "text": "외부 입출력 예약 코드와 선택지 수"
+      },
+      {
+        "type": "table",
+        "headers": [
+          "필드",
+          "비트",
+          "코드 수"
+        ],
+        "rows": [
+          [
+            "A",
+            "3",
+            "8 (외부 입력 포함)"
+          ],
+          [
+            "B",
+            "3",
+            "8 (외부 입력 포함)"
+          ],
+          [
+            "D",
+            "3",
+            "8 (외부 출력/도착 없음 포함)"
+          ],
+          [
+            "F",
+            "4",
+            "16 ALU 코드"
+          ],
+          [
+            "H",
+            "3",
+            "8 시프트 코드"
+          ]
+        ]
+      },
+      {
+        "type": "text",
+        "text": "A/B/D의 8개 코드에서 예약 코드 하나를 제외하면 내부 레지스터는 최대 7개이다."
+      },
+      {
+        "type": "important",
+        "text": "정답 ②. D는 외부 출력까지 고려하면 최대 7개 레지스터를 선택한다."
+      }
+    ],
+    "optionExplanations": [
+      "외부 입력 하나를 제외하면 최대 7개이다.",
+      "정답. 8−1=7개이다.",
+      "F는 4비트이지만 ALU 연산을 선택한다.",
+      "H는 3비트이지만 상태값이 아니라 시프트 연산을 선택한다."
+    ]
+  },
+  "ca-2017-2-14": {
+    "prompt": "그림의 ㉯에 관한 설명으로 적절한 것은?",
+    "explanationBlocks": [
+      {
+        "type": "heading",
+        "text": "㉯는 상태 레지스터(Flag Register)"
+      },
+      {
+        "type": "text",
+        "text": "원본 그림에서 ㉮는 디코더, ㉯는 상태 레지스터, ㉰는 ALU, ㉱는 시프터이다."
+      },
+      {
+        "type": "table",
+        "headers": [
+          "기호",
+          "기능"
+        ],
+        "rows": [
+          [
+            "㉮",
+            "도착 레지스터 선택"
+          ],
+          [
+            "㉯",
+            "상태비트 보관"
+          ],
+          [
+            "㉰",
+            "산술논리연산"
+          ],
+          [
+            "㉱",
+            "비트 이동"
+          ]
+        ]
+      },
+      {
+        "type": "important",
+        "text": "정답 ③. 상태비트를 보관하는 데 필요하다."
+      }
+    ],
+    "optionExplanations": [
+      "출발 레지스터 선택은 MUX A/B의 역할이다.",
+      "도착 레지스터 선택은 ㉮ 디코더의 역할이다.",
+      "정답. ㉯는 상태 레지스터이다.",
+      "결과 비트 이동은 ㉱ 시프터의 역할이다."
+    ]
+  },
+  "ca-2017-2-17": {
+    "prompt": "그림에서 ㉲에 들어갈 내용으로 적절한 것은?",
+    "explanationBlocks": [
+      {
+        "type": "heading",
+        "text": "㉲는 상태비트"
+      },
+      {
+        "type": "text",
+        "text": "㉰ 처리장치에서 MUX2로 돌아오는 경로 ㉲는 C, Z, S, V 등의 상태비트이다. ROM에서 처리장치로 전달되는 ㉱는 16비트 제어단어이다."
+      },
+      {
+        "type": "important",
+        "text": "정답 ① 상태비트."
+      }
+    ],
+    "optionExplanations": [
+      "정답. 처리장치의 상태 정보이다.",
+      "제어신호는 동작을 지시하는 신호이다.",
+      "제어단어는 ㉱ 경로이다.",
+      "선택비트는 MUX의 입력 선택을 제어한다."
+    ]
+  },
+  "ca-2017-2-18": {
+    "prompt": "그림에서 만일 MUX 1에서 ㉮로 입력되는 데이터가 8비트이고 다른 것은 변동이 없다면 ㉯는 어떻게 바뀌는가?",
+    "explanationBlocks": [
+      {
+        "type": "heading",
+        "text": "㉮ CAR 주소 폭과 ㉯ ROM 구성"
+      },
+      {
+        "type": "text",
+        "text": "기존 주소 폭 7비트, 마이크로명령어 폭 27비트에서 주소 폭을 8비트로 변경한다."
+      },
+      {
+        "type": "table",
+        "headers": [
+          "항목",
+          "기존",
+          "변경"
+        ],
+        "rows": [
+          [
+            "주소 폭",
+            "7",
+            "8"
+          ],
+          [
+            "ROM 단어 수",
+            "128",
+            "256"
+          ],
+          [
+            "제어단어",
+            "16",
+            "16"
+          ],
+          [
+            "MUX1",
+            "1",
+            "1"
+          ],
+          [
+            "MUX2",
+            "3",
+            "3"
+          ],
+          [
+            "ADRS",
+            "7",
+            "8"
+          ],
+          [
+            "단어 폭",
+            "27",
+            "28"
+          ]
+        ]
+      },
+      {
+        "type": "formula",
+        "text": "2⁸=256\n16+1+3+8=28"
+      },
+      {
+        "type": "important",
+        "text": "정답 ③. 256 × 28."
+      }
+    ],
+    "optionExplanations": [
+      "6비트 주소의 구성이다.",
+      "7비트 주소의 구성이다.",
+      "정답. 256워드, 단어당 28비트이다.",
+      "512워드는 9비트 주소가 필요하다."
+    ]
+  },
+  "ca-2017-2-19": {
+    "prompt": "그림에서 ㉮와 ㉰에 들어갈 내용으로 적절한 것은?",
+    "explanationBlocks": [
+      {
+        "type": "heading",
+        "text": "㉮ 제어주소 레지스터, ㉰ 처리장치"
+      },
+      {
+        "type": "text",
+        "text": "MUX1의 출력 주소를 받아 ROM에 전달하는 ㉮는 CAR(Control Address Register)이다. ROM의 1~16번 비트 제어단어를 받아 연산하는 ㉰는 처리장치이다."
+      },
+      {
+        "type": "table",
+        "headers": [
+          "기호",
+          "역할"
+        ],
+        "rows": [
+          [
+            "㉮",
+            "제어주소 레지스터"
+          ],
+          [
+            "㉯",
+            "제어기억장치 ROM 구성"
+          ],
+          [
+            "㉰",
+            "처리장치"
+          ],
+          [
+            "㉱",
+            "제어단어"
+          ],
+          [
+            "㉲",
+            "상태비트"
+          ]
+        ]
+      },
+      {
+        "type": "important",
+        "text": "정답 ③ 제어주소 레지스터, 처리장치."
+      }
+    ],
+    "optionExplanations": [
+      "㉮는 처리장치가 아니라 CAR이다.",
+      "시프터는 처리장치의 일부이다.",
+      "정답. ㉮=CAR, ㉰=처리장치이다.",
+      "ALU는 처리장치 내부 구성요소이며 ㉮의 주소 저장 기능과 다르다."
+    ]
+  }
+};
 export function repairPastBank(bank) {
   if(!bank || !Array.isArray(bank.questions)) return bank;
   const fixedMaterials={...bank.materials};
@@ -152,7 +464,7 @@ export function repairPastBank(bank) {
     if(Object.hasOwn(fixedMaterials,id)) fixedMaterials[id]={...fixedMaterials[id],blocks};
   const questions=bank.questions.map(q=>{
     if(q.source!=="past") return q;
-    let next=Object.hasOwn(control2019,q.id)?{...q,...control2019[q.id]}:Object.hasOwn(control2018,q.id)?{...q,...control2018[q.id]}:q;
+    let next=Object.hasOwn(control2019,q.id)?{...q,...control2019[q.id]}:Object.hasOwn(control2018,q.id)?{...q,...control2018[q.id]}:Object.hasOwn(fixes2017,q.id)?{...q,...fixes2017[q.id]}:q;
     if(byQuestion.has(q.id)) next={...q,blocks:[...byQuestion.get(q.id),...(q.blocks??[]).filter(b=>b.type!=="image")]};
     if(q.id==="ca-2018-2-12"){
       next={...next,prompt:"위 처리장치 구조도에서 ㉯와 ㉱에 해당하는 것은 각각 무엇인가?",

@@ -81,3 +81,16 @@ for(const n of [11,12,13,14,15,16,17,18,19,20,21]){
  assert.equal(item.answer,original2018.find(q=>q.id===item.id).answer);
 }
 console.log("PASS: 2018 original question label, numeric conditions and explanations");
+
+const original2017=(await import("../scripts/ca2017-q11-20.mjs")).default;
+const fixed2017=repairPastBank({questions:original2017,materials:{},exams:[]});
+const find17=n=>fixed2017.questions.find(q=>q.id==="ca-2017-2-"+n);
+assert.match(find17(14).prompt,/㉯/);
+assert.match(find17(17).prompt,/㉲/);
+assert.match(find17(18).prompt,/㉮로.*8비트.*㉯/);
+assert.equal(find17(18).options[find17(18).answer],"256 × 28");
+assert.match(find17(19).prompt,/㉮와 ㉰/);
+assert.equal(find17(19).answer,2);
+assert.equal(find17(19).options[2],"제어주소 레지스터, 처리장치");
+assert.match(JSON.stringify(find17(11).explanationBlocks),/3\+3\+3\+4\+3=16/);
+console.log("PASS: original 2017 exam labels and field widths");
