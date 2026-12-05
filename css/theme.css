@@ -1,0 +1,49 @@
+/* My Study: accessible dark palette, no inversion of text or diagrams. */
+:root { color-scheme: light; --primary-solid: #2563eb; }
+.theme-toggle { flex: 0 0 auto; }
+.theme-toggle .theme-sun { display: none; }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #11151b;
+  --surface: #1b212a;
+  --text: #e1e7ee;
+  --muted: #a5b2c2;
+  --border: #394451;
+  --primary: #91bbff;
+  --primary-light: #243b58;
+  --primary-solid: #2355a9;
+}
+:root[data-theme="dark"] .theme-toggle .theme-moon { display: none; }
+:root[data-theme="dark"] .theme-toggle .theme-sun { display: block; }
+/* Selected controls keep white text on a sufficiently dark accent. */
+:root[data-theme="dark"] :is(.login-primary,.tab-button.active,.vocabulary-control.active,.extra-primary,.unit-audio-button,.vocabulary-audio-button.active,.player-play,.settings-options input:checked + span,.settings-action.primary,.theory-tabs button.active,.fg-tab.active) {
+  background: var(--primary-solid); color: #f4f7ff;
+}
+:root[data-theme="dark"] :is(.vocabulary-control.active,.extra-primary,.settings-action.primary) { border-color: var(--primary-solid); }
+:root[data-theme="dark"] :is(.tabs,.theory-tabs,.settings-options,.fg-tabs) { background: #252e39; }
+:root[data-theme="dark"] :is(.vocabulary-cell.is-masked,.conjugation-form.masked) { background: #394958; }
+:root[data-theme="dark"] .word-number { color: var(--muted); }
+:root[data-theme="dark"] .sheet-handle { background: #596777; }
+:root[data-theme="dark"] :is(.extra-choice.correct,.extra-feedback.correct,.theory-option.correct,.theory-quiz .theory-option.correct) {
+  background: #183b2d; color: #a0e8b6; border-color: #499c69;
+}
+:root[data-theme="dark"] :is(.extra-choice.wrong,.extra-feedback.wrong,.theory-option.wrong,.theory-quiz .theory-option.wrong) {
+  background: #47292d; color: #ffb4b7; border-color: #c46b70;
+}
+:root[data-theme="dark"] :is(.theory-quiz .exam-status.correct,.theory-quiz .exam-analysis-line.is-answer .exam-analysis-number) { color: #a0e8b6; }
+:root[data-theme="dark"] :is(.theory-quiz .exam-status.wrong,.player-feedback) { color: #ffb4b7; }
+:root[data-theme="dark"] .speaker-1 .dialogue-bubble { background: #23354a; border-color: #405674; }
+:root[data-theme="dark"] .speaker-2 .dialogue-bubble { background: #213c31; border-color: #3e5c4e; }
+:root[data-theme="dark"] .speaker-3 .dialogue-bubble { background: #382d49; border-color: #524364; }
+:root[data-theme="dark"] .noun-f { color: #f2a3cd; }
+:root[data-theme="dark"] .noun-m { color: #a6c9ff; }
+:root[data-theme="dark"] :is(dialog.word-sheet,dialog.settings-sheet)::backdrop { background: rgba(0,0,0,.68); }
+/* Reduce white glare while retaining the exam's actual diagram colours. */
+:root[data-theme="dark"] :is(.theory-figure img,.theory-image-dialog img,.fg-slide-image) { filter: brightness(.76); }
+:root[data-theme="dark"] .fg-slide { background: var(--surface); }
+:root[data-theme="dark"] :is(input,select,textarea) { color-scheme: dark; }
+@media (max-width: 380px) {
+  .header-inner { gap: 4px; }
+  .header-actions { gap: 3px; }
+  .header-actions .theme-toggle { width: 36px; }
+}

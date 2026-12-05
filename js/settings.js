@@ -10,6 +10,7 @@ const DEFAULT_SETTINGS = Object.freeze({
   wordRepeat: 1,
   wordInterval: 2,
   fontOffset: 0,
+  theme: "system",
 });
 
 const ALLOWED_VALUES = {
@@ -18,6 +19,7 @@ const ALLOWED_VALUES = {
   wordRepeat: [1, 2, 3, 5],
   wordInterval: [0, 1, 2, 3, 5],
   fontOffset: [-2, 0, 4, 8],
+  theme: ["system", "light", "dark"],
 };
 
 let storageAvailable = true;
@@ -86,7 +88,23 @@ function saveSettings(values) {
    Apply settings
 ======================================== */
 
+const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
+
+function applyTheme() {
+  const dark = settings.theme === "dark" || (settings.theme === "system" && systemTheme.matches);
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#11151b" : "#f8fafc");
+  const toggle = document.querySelector("#theme-toggle");
+  if (toggle) {
+    const label = dark ? "라이트 모드 켜기" : "다크 모드 켜기";
+    toggle.setAttribute("aria-label", label);
+    toggle.setAttribute("aria-pressed", String(dark));
+    toggle.title = label;
+  }
+}
+
 function applySettings() {
+  applyTheme();
   document.documentElement.style.setProperty(
     "--reader-font-offset",
     `${settings.fontOffset}px`,
@@ -99,6 +117,14 @@ function applySettings() {
 
 function initSettings() {
   applySettings();
+
+  systemTheme.addEventListener?.("change", applyTheme);
+  if (!systemTheme.addEventListener) systemTheme.addListener?.(applyTheme);
+  const themeToggle = document.querySelector("#theme-toggle");
+  themeToggle?.addEventListener("click", () => {
+    const theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    saveSettings({ ...settings, theme });
+  });
 
   const dialog = document.querySelector("#settings-dialog");
   const form = document.querySelector("#settings-form");
