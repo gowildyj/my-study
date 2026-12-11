@@ -27,7 +27,20 @@ renderQuiz(host,list,{mode:"study"});assert.ok(btn(host,"학습 결과 보기").
 click(walk(host).find(e=>e.tagName==="button"&&e.className==="extra-choice theory-option"));
 click(btn(host,"다음 문제"));click(btn(host,"다음 문제"));
 const opts=walk(host).filter(e=>e.tagName==="button"&&e.className==="extra-choice theory-option");click(opts[1]);click(btn(host,"학습 결과 보기"));
-const texts=walk(host).map(e=>e.textContent);assert.ok(texts.includes("50점"));assert.ok(texts.some(t=>t.includes("응답 2 / 3문제")&&t.includes("미응답 1")));assert.ok(!texts.includes("QUESTION 2"));assert.ok(texts.includes("QUESTION 3"));click(btn(host,"틀린 문제 다시 풀기"));assert.ok(btn(host,"학습 결과 보기").disabled);
+const texts=walk(host).map(e=>e.textContent);assert.ok(texts.includes("50점"));assert.ok(texts.some(t=>t.includes("응답 2 / 3문제")&&t.includes("미응답 1")));assert.ok(!texts.includes("QUESTION 2"));assert.ok(texts.includes("QUESTION 3"));
+click(btn(host,"틀린 문제 풀이만 보기 (1)"));
+const filtered=walk(host).map(e=>e.textContent);
+assert.ok(filtered.includes("50점"));
+assert.ok(!filtered.includes("QUESTION 1")&&!filtered.includes("QUESTION 2"));
+assert.ok(filtered.includes("QUESTION 3"));
+click(btn(host,"전체 풀이 (2)"));
+assert.ok(walk(host).some(e=>e.textContent==="QUESTION 1"));
+click(btn(host,"틀린 문제 다시 풀기"));
+assert.ok(btn(host,"학습 결과 보기").disabled);
+assert.ok(walk(host).some(e=>e.className==="extra-question"&&e.textContent==="b"));
+assert.ok(walk(host).some(e=>e.textContent==="1 / 2문제 · 응답 0개"));
+click(btn(host,"다음 문제"));
+assert.ok(walk(host).some(e=>e.className==="extra-question"&&e.textContent==="c"));
 renderQuiz(host,list,{mode:"exam"});click(walk(host).find(e=>e.tagName==="button"&&e.className==="extra-choice theory-option"));assert.ok(btn(host,"시험 제출").disabled);
 console.log("PASS: question repair, vector diagrams, partial study result and exam-mode guard");
 
@@ -94,3 +107,46 @@ assert.equal(find17(19).answer,2);
 assert.equal(find17(19).options[2],"제어주소 레지스터, 처리장치");
 assert.match(JSON.stringify(find17(11).explanationBlocks),/3\+3\+3\+4\+3=16/);
 console.log("PASS: original 2017 exam labels and field widths");
+
+// Review filters, retry including skipped items, and source titles.
+const reviewHost=new Element("main");
+const pick=(host,n)=>click(walk(host).filter(e=>e.tagName==="button"&&e.className==="extra-choice theory-option")[n]);
+const questionText=host=>walk(host).find(e=>e.className==="extra-question")?.textContent;
+const sourceText=host=>walk(host).find(e=>e.className==="exam-result-source")?.textContent;
+const reviewQuestions=[
+  {...q("r1"),sourceLabel:"2019학년도 2학기 컴퓨터구조 1번",acceptedAnswers:[0,1]},
+  {...q("r2"),sourceLabel:"2018학년도 2학기 컴퓨터구조 2번"},
+  {...q("r3"),sourceLabel:"2017학년도 2학기 컴퓨터구조 3번"}
+];
+const reviewExams=[
+  {title:"2019학년도 2학기 컴퓨터구조 · 기말시험",questionIds:["r1"]},
+  {title:"2018학년도 2학기 컴퓨터구조 · 기말시험",questionIds:["r2"]},
+  {title:"2017학년도 2학기 컴퓨터구조 · 기말시험",questionIds:["r3"]}
+];
+renderQuiz(reviewHost,reviewQuestions,{mode:"study",exams:reviewExams});
+pick(reviewHost,1);
+click(btn(reviewHost,"학습 결과 보기"));
+assert.ok(walk(reviewHost).some(e=>e.textContent==="100점"));
+assert.equal(sourceText(reviewHost),reviewExams[0].title);
+click(btn(reviewHost,"틀린 문제 풀이만 보기 (0)"));
+assert.ok(walk(reviewHost).some(e=>e.textContent==="틀린 문제가 없습니다."));
+click(btn(reviewHost,"틀린 문제 다시 풀기"));
+assert.equal(questionText(reviewHost),"r2");
+pick(reviewHost,0);click(btn(reviewHost,"다음 문제"));pick(reviewHost,0);
+click(btn(reviewHost,"학습 결과 보기"));
+assert.equal(sourceText(reviewHost),reviewExams.slice(1).map(e=>e.title).join("\n"));
+assert.ok(!btn(reviewHost,"틀린 문제 다시 풀기"));
+click(btn(reviewHost,"전체 다시 풀기"));assert.equal(questionText(reviewHost),"r1");
+renderQuiz(reviewHost,reviewQuestions,{mode:"exam",exams:reviewExams});
+pick(reviewHost,0);click(btn(reviewHost,"다음 문제"));pick(reviewHost,2);
+click(btn(reviewHost,"다음 문제"));pick(reviewHost,0);click(btn(reviewHost,"시험 제출"));
+assert.equal(sourceText(reviewHost),reviewExams.map(e=>e.title).join("\n"));
+click(btn(reviewHost,"틀린 문제 풀이만 보기 (1)"));
+assert.ok(walk(reviewHost).some(e=>e.textContent==="QUESTION 2"));
+assert.ok(!walk(reviewHost).some(e=>e.textContent==="QUESTION 1"||e.textContent==="QUESTION 3"));
+assert.ok(walk(reviewHost).some(e=>e.textContent==="2018학년도 2학기 컴퓨터구조 2번"));
+click(btn(reviewHost,"틀린 문제 다시 풀기"));assert.equal(questionText(reviewHost),"r2");
+assert.ok(btn(reviewHost,"다음 문제").disabled);
+renderQuiz(reviewHost,[reviewQuestions[0]],{mode:"study",examTitle:"선택한 기말시험"});
+pick(reviewHost,0);click(btn(reviewHost,"학습 결과 보기"));assert.equal(sourceText(reviewHost),"선택한 기말시험");
+console.log("PASS: wrong-only review, skipped-question retries, multiple accepted answers, exam source labels");

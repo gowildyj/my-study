@@ -719,3 +719,6 @@ a.theory-card {
 .theory-image-dialog::backdrop { background: rgba(0,0,0,.65); }
 .theory-image-dialog img { display: block; max-width: none; width: max(100%, 600px); height: auto; margin-top: 12px; }
 .theory-quiz .theory-code { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Keep source years readable when multiple exams were mixed. */
+.exam-result-source { white-space: pre-line; overflow-wrap: anywhere; font-weight: 600; color: var(--text); }

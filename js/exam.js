@@ -96,16 +96,26 @@ export function renderQuiz(
     mode = "study",
     mixOptions = false,
     materials = {},
+    exams = [],
+    examTitle = "",
     renderBlocks,
     onExit,
   } = {},
 ) {
   const originalQuestions = [...questions];
+  const examByQuestion = new Map();
+  for (const exam of exams) {
+    if (!exam.title) continue;
+    for (const id of exam.questionIds ?? []) {
+      if (!examByQuestion.has(id)) examByQuestion.set(id, exam.title);
+    }
+  }
 
   let rows = [];
   let responses = new Map();
   let index = 0;
   let finished = false;
+  let reviewFilter = "all";
 
   function begin(list) {
     rows = list.map((q) => ({
@@ -119,6 +129,7 @@ export function renderQuiz(
     responses = new Map();
     index = 0;
     finished = false;
+    reviewFilter = "all";
 
     render();
   }
@@ -190,6 +201,11 @@ export function renderQuiz(
     const total = reviewed.length;
     const correct = reviewed.filter(({ q }) => isCorrect(q)).length;
     const wrong = reviewed.filter(({ q }) => !isCorrect(q)).map(({ q }) => q);
+    const unanswered = rows.filter(({ q }) => !responses.has(q.id));
+    const retry = rows.filter(({ q }) => !isCorrect(q)).map(({ q }) => q);
+    const sources = [...new Set(reviewed.map(({q}) => q.source === "past"
+      ? (examTitle || examByQuestion.get(q.id) || q.sourceLabel?.replace(/\s*\d+번\s*$/, "") || "기출 문제")
+      : "강의록 기반 예상문제"))];
 
     const score = total ? Math.round((correct / total) * 100) : 0;
 
@@ -197,6 +213,7 @@ export function renderQuiz(
 
     result.append(
       el("h2", "", "학습 결과"),
+      ...(sources.length ? [el("p", "exam-result-source", sources.join("\n"))] : []),
       el("p", "exam-score", `${score}점`),
       el(
         "p",
@@ -209,8 +226,10 @@ export function renderQuiz(
 
     const actions = el("div", "theory-actions");
 
-    if (wrong.length) {
-      actions.append(button("틀린 문제 다시 풀기", () => begin(wrong)));
+    if (retry.length) {
+      actions.append(button("틀린 문제 다시 풀기", () => begin(retry)));
+      result.append(el("p", "muted",
+        `다시 풀기 대상 ${retry.length}문제 · 오답 ${wrong.length} · 미응답 ${unanswered.length}`));
     }
 
     actions.append(button("전체 다시 풀기", () => begin(originalQuestions)));
@@ -218,29 +237,59 @@ export function renderQuiz(
     result.append(actions);
     root.append(result);
 
-    /* Answer review */
-
-    for (const [i, { q, order }] of rows.entries()) {
-      if (mode === "study" && !responses.has(q.id)) continue;
-      const selected = responses.get(q.id);
-      const correctAnswer = isCorrect(q);
-      const card = el("article", "theory-card");
-
-      card.append(el("p", "eyebrow", `QUESTION ${i + 1}`));
-
-      renderQuestionContent(card, q);
-
-      const choices = el("div", "choice-list");
-      for(const [position,optionIndex] of order.entries()){
-        const option=optionContent(el("div","extra-choice theory-option"),position,q.options[optionIndex]);
-        option.classList.toggle("correct",correctOptions(q).includes(optionIndex));
-        option.classList.toggle("wrong",optionIndex===selected&&!correctOptions(q).includes(optionIndex));
-        choices.append(option);
-      }
-      card.append(choices);
-      renderFeedback(card,q,correctAnswer);
-      root.append(card);
+    /* Answer review — independent of scoring and retry candidates. */
+    const reviewControls = el("div", "theory-actions");
+    const reviewList = el("section", "theory-stack");
+    reviewList.setAttribute("aria-label", "문제 풀이 해설");
+    const filters = [];
+    for (const [value, label] of [
+      ["all", `전체 풀이 (${total})`],
+      ["wrong", `틀린 문제 풀이만 보기 (${wrong.length})`],
+    ]) {
+      const control = button(label, () => {
+        reviewFilter = value;
+        updateReview();
+      });
+      filters.push({ value, control });
+      reviewControls.append(control);
     }
+    root.append(reviewControls, reviewList);
+
+    function updateReview() {
+      for (const { value, control } of filters) {
+        control.classList.toggle("active", value === reviewFilter);
+        control.setAttribute("aria-pressed", String(value === reviewFilter));
+      }
+      reviewList.replaceChildren();
+      if (reviewFilter === "wrong" && !wrong.length) {
+        reviewList.append(el("p", "empty-state", "틀린 문제가 없습니다."));
+        return;
+      }
+      for (const [i, { q, order }] of rows.entries()) {
+        if (mode === "study" && !responses.has(q.id)) continue;
+        if (reviewFilter === "wrong" && isCorrect(q)) continue;
+        const selected = responses.get(q.id);
+        const correctAnswer = isCorrect(q);
+        const card = el("article", "theory-card");
+
+        card.append(el("p", "eyebrow", `QUESTION ${i + 1}`));
+        if (q.source === "past" && q.sourceLabel) card.append(el("p", "muted", q.sourceLabel));
+
+        renderQuestionContent(card, q);
+
+        const choices = el("div", "choice-list");
+        for(const [position,optionIndex] of order.entries()){
+          const option=optionContent(el("div","extra-choice theory-option"),position,q.options[optionIndex]);
+          option.classList.toggle("correct",correctOptions(q).includes(optionIndex));
+          option.classList.toggle("wrong",optionIndex===selected&&!correctOptions(q).includes(optionIndex));
+          choices.append(option);
+        }
+        card.append(choices);
+        renderFeedback(card,q,correctAnswer);
+        reviewList.append(card);
+      }
+    }
+    updateReview();
 
     if (onExit) {
       root.append(button("목록으로 돌아가기", onExit));

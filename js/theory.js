@@ -437,6 +437,8 @@ function startQuiz(host, questions, bank, options = {}) {
     mode: options.mode ?? "study",
     mixOptions: options.mixOptions ?? false,
     materials: bank.materials ?? {},
+    exams: bank.exams ?? [],
+    examTitle: options.examTitle,
     renderBlocks,
     onExit: options.onExit,
   });
@@ -525,7 +527,7 @@ export function renderPastExams(host, bank, onExit) {
       host,
       order.select.value === "random" ? shuffle(questions) : questions,
       bank,
-      { mode, onExit },
+      { mode, onExit, examTitle: exam.title },
     );
 
     const actions = el("div", "theory-actions");
